@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مكتبة العقل — كتب عربية خرجت من حقوق النشر</title>
-<meta name="description" content="مكتبة رقمية للكتب العربية التي صار نصها ملكاً للجميع: قراءة كاملة على الهاتف، بلا تسجيل وبلا إعلانات.">
+<title>مكتبة العقل — كتب عربية تُقرأ كاملة على الهاتف</title>
+<meta name="description" content="مكتبة رقمية للكتب العربية: قراءة كاملة على الهاتف والحاسوب، بلا تسجيل وبلا إعلانات، ومع كل كتاب ملخص قصير.">
 <meta name="theme-color" content="#F7F1E4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E4A38'/%3E%3Cpath d='M16 8.2c-2.9-1.4-5.8-1.4-8.2.3v14.4c2.4-1.7 5.3-1.7 8.2-.3z' fill='%23E8D9B5'/%3E%3Cpath d='M16 8.2c2.9-1.4 5.8-1.4 8.2.3v14.4c-2.4-1.7-5.3-1.7-8.2-.3z' fill='%23C9A55E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -262,7 +262,7 @@
     grid.innerHTML=list.map(function(b){
       return '<a class="card" href="#/book/'+b.id+'">'+
         '<span class="cover '+b.cover+'"><span class="t">'+b.title+'</span><span class="rule"></span><span class="a">'+b.author+'</span></span>'+
-        '<span class="cm"><span>'+catName(b.category)+'</span><span class="sample'+(b.read?' is-live':'')+'">'+(b.read?'نص كامل':'مدخل تعريفي')+'</span></span>'+
+        '<span class="cm"><span>'+catName(b.category)+'</span><span class="sample'+(b.read?' is-live':'')+'">'+(b.read?(b.read.cardLabel||'نص كامل'):'مدخل تعريفي')+'</span></span>'+
       '</a>';
     }).join('');
     empty.hidden = list.length>0;
@@ -296,7 +296,7 @@
             '<div><dt>المؤلف</dt><dd>'+b.author+'</dd></div>'+
             '<div><dt>الوفاة</dt><dd>'+b.died+'</dd></div>'+
             (b.read
-              ? '<div><dt>'+(b.read.label||'الأبواب')+'</dt><dd>'+arNum(b.read.chapters)+(b.read.label==='الأقسام'?' قسماً':' باباً')+'</dd></div>'
+              ? '<div><dt>'+(b.read.label||'الأبواب')+'</dt><dd>'+arNum(b.read.chapters)+(b.read.label==='الأقسام'?' قسماً':(b.read.label==='الفصول'?' فصلاً':' باباً'))+'</dd></div>'
               : '<div><dt>الصفحات</dt><dd>'+b.pages+'</dd></div>')+
           '</dl>'+
           '<div class="detail-actions">'+
@@ -306,7 +306,7 @@
             '<button class="btn btn-ghost" type="button" data-soon="summaries">ملخص الكتاب</button>'+
           '</div>'+
           (b.read
-            ? '<p class="detail-note is-live">النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل.</p>'+credit(b)
+            ? '<p class="detail-note is-live">'+(b.read.detailNote||'النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل.')+'</p>'+credit(b)
             : '<p class="detail-note">هذا مدخل تعريفي: النص الكامل لم يُضف بعد، وزر القراءة يبقى معطلاً حتى تُرفع النسخة الكاملة.</p>')+
         '</div>'+
       '</div>';
@@ -325,6 +325,15 @@
     var rd=(b&&b.read)||{};
     var src=rd.source||'https://ar.wikisource.org/wiki/';
     var name=(b&&b.title)||'';
+    if(rd.creditType==='own'){
+      var ed = rd.edition ? rd.edition : 'لم تُذكر بعد — تُضاف هنا عند تحديدها.';
+      return '<div class="credit">'+
+        '<div class="credit-h">المصدر والرخصة</div>'+
+        '<p>النص من ملفّ قدّمه صاحب المكتبة، وهو نسخة الكتاب الأول من «المقدمة».</p>'+
+        '<p>المؤلف عبد الرحمن بن خلدون (ت ٨٠٨هـ / ١٤٠٦م)، والنص ملك عام.</p>'+
+        '<p>الطبعة: '+ed+'</p>'+
+      '</div>';
+    }
     var noteText=rd.noteText || ((rd.note==='sections') ? 'المصدر يسرد نص الكتاب متتابعاً بلا عناوين أبواب داخل النص، فقُسِّم هنا إلى أقسام متساوية تُقرأ على الهاتف.' : '');
     var note=noteText ? '<p>'+noteText+'</p>' : '';
     return '<div class="credit">'+
@@ -355,10 +364,23 @@
 
   function buildReaderShell(b){
     var ix=RD.idx, toc='', opts='';
-    ix.chapters.forEach(function(c){
+    function addCh(c){
       toc+='<li><a data-n="'+c.n+'" href="#/read/'+RD.id+'/'+c.n+'">'+c.title+'</a></li>';
       opts+='<option value="'+c.n+'">'+arNum(c.n)+'. '+c.title+'</option>';
-    });
+    }
+    if(ix.groups && ix.groups.length){
+      ix.groups.forEach(function(g,gi){
+        var to=(gi+1<ix.groups.length)? ix.groups[gi+1].from : Infinity;
+        var inG=ix.chapters.filter(function(c){ return c.n>=g.from && c.n<to; });
+        if(!inG.length) return;
+        toc+='<li class="toc-g">'+g.name+'</li>';
+        opts+='<optgroup label="'+g.name+'">';
+        inG.forEach(addCh);
+        opts+='</optgroup>';
+      });
+    } else {
+      ix.chapters.forEach(addCh);
+    }
     readerBody.innerHTML=
       '<div class="reader-top">'+
         '<a class="back" href="#/book/'+RD.id+'">→ العودة إلى صفحة الكتاب</a>'+
@@ -383,7 +405,7 @@
 
   function loadChapter(n){
     var ix=RD.idx, b=bookById(RD.id);
-    var unit=(b.read && b.read.label==='الأقسام') ? 'القسم' : 'الباب';
+    var unit=(b.read && b.read.label==='الأقسام') ? 'القسم' : ((b.read && b.read.label==='الفصول') ? 'الفصل' : 'الباب');
     var list=ix.chapters, meta=null, i;
     for(i=0;i<list.length;i++) if(list[i].n===n) meta=list[i];
     if(!meta) meta=list[0];
@@ -405,7 +427,7 @@
     var words=0; ch.paras.forEach(function(p){ words+=p.split(/\s+/).length; });
     var body=ch.paras.map(function(p){ return '<p>'+p+'</p>'; }).join('');
     document.getElementById('prose').innerHTML='<h1>'+ch.title+'</h1>'+
-      '<p class="chap-meta">'+unit+' '+arNum(meta.n)+' من '+arNum(list.length)+' · نحو '+arNum(words)+' كلمة</p>'+body;
+      '<p class="chap-meta">'+unit+' '+arNum(meta.n)+' من '+arNum(list.length)+(meta.group?' · '+meta.group:'')+' · نحو '+arNum(words)+' كلمة</p>'+body;
 
     var prev=null, next=null;
     for(i=0;i<list.length;i++){
