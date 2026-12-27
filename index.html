@@ -313,51 +313,54 @@
   }
 
 
-  /* ---------- covers: one drawing per book, one signature for the house ---------- */
+  /* ---------- covers: classical Arabic edition idiom, drawn from the book's data ---------- */
   var MOTIFS={
-    /* two beasts facing each other: the fables told on animals' tongues */
     beasts:'<path d="M50 84c-13 0-22-7-22-17 0-9 10-15 22-15s22 6 22 15c0 10-9 17-22 17z"/><ellipse cx="27" cy="42" rx="7" ry="9"/><ellipse cx="43" cy="28" rx="7" ry="9"/><ellipse cx="60" cy="28" rx="7" ry="9"/><ellipse cx="76" cy="42" rx="7" ry="9"/>',
-    /* a collar with its pendant: the ring of the dove */
-    ring:'<circle cx="50" cy="42" r="22"/><circle cx="50" cy="42" r="15"/><path d="M50 64v10"/><path d="M44 74h12l-6 9z"/>',
-    /* an arch with rays behind it: the gate */
-    gate:'<path d="M28 82V50a22 22 0 0 1 44 0v32"/><path d="M28 82h44"/><path d="M50 12v10"/><path d="M26 22l7 7"/><path d="M74 22l-7 7"/>',
-    /* concentric spheres: the lone thinker working out the heavens */
-    spheres:'<circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="20"/><circle cx="50" cy="50" r="9"/><path d="M50 8v10"/><path d="M50 82v10"/>',
-    /* domes and a minaret: the built world */
-    city:'<path d="M12 82h76"/><path d="M20 82V62a10 10 0 0 1 20 0v20"/><path d="M48 82V54a12 12 0 0 1 24 0v28"/><path d="M76 82V46"/><path d="M76 42v-6"/>',
-    /* crescent and stars: the nights */
-    nights:'<path d="M62 24a28 28 0 1 0 0 52 22 22 0 1 1 0-52z"/><path d="M74 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M82 58l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/>',
-    /* a coin with a square hole: the misers' hoard */
-    coin:'<circle cx="50" cy="50" r="28"/><rect x="42" y="42" width="16" height="16"/><path d="M50 14v8"/><path d="M50 78v8"/>',
-    /* a balance: character weighed */
-    scales:'<path d="M50 16v60"/><path d="M22 30h56"/><path d="M22 30l-8 16a9 9 0 0 0 16 0z"/><path d="M78 30l-8 16a9 9 0 0 0 16 0z"/><path d="M38 80h24"/>',
-    /* a spiral: folly turning on itself */
+    ring:'<circle cx="50" cy="46" r="20"/><path d="M50 66v10"/><path d="M44 76h12l-6 8z"/>',
+    gate:'<path d="M28 84V52a22 22 0 0 1 44 0v32"/><path d="M28 84h44"/><path d="M50 12v10"/><path d="M26 22l7 7"/><path d="M74 22l-7 7"/>',
+    spheres:'<circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="19"/><circle cx="50" cy="50" r="8"/>',
+    city:'<path d="M12 84h76"/><path d="M20 84V64a10 10 0 0 1 20 0v20"/><path d="M48 84V56a12 12 0 0 1 24 0v28"/><path d="M76 84V48"/><path d="M76 44v-6"/>',
+    nights:'<path d="M62 22a28 28 0 1 0 0 56 22 22 0 1 1 0-56z"/><path d="M74 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',
+    coin:'<circle cx="50" cy="50" r="28"/><rect x="42" y="42" width="16" height="16"/>',
+    scales:'<path d="M50 16v64"/><path d="M22 30h56"/><path d="M22 30l-8 16a9 9 0 0 0 16 0z"/><path d="M78 30l-8 16a9 9 0 0 0 16 0z"/><path d="M38 82h24"/>',
     spiral:'<path d="M50 50a6 6 0 1 1 6 6 12 12 0 0 1-12-12 18 18 0 0 1 18-18 24 24 0 0 1 24 24 30 30 0 0 1-30 30 36 36 0 0 1-36-36"/>',
-    /* compass rose and a route: the traveller */
     compass:'<path d="M50 14l7 29 29 7-29 7-7 29-7-29-29-7 29-7z"/><circle cx="50" cy="50" r="34"/>',
-    /* an obelisk under a sun: the city abroad */
-    obelisk:'<path d="M42 84l4-52h8l4 52z"/><path d="M34 84h32"/><circle cx="50" cy="22" r="9"/><path d="M50 4v5"/>',
-    /* a door standing open with light behind it: the way out of hardship */
-    door:'<path d="M34 84V36a16 16 0 0 1 32 0v48"/><path d="M26 84h48"/><path d="M50 20v-8"/><path d="M66 30l6-6"/><path d="M34 30l-6-6"/>'
+    obelisk:'<path d="M42 84l4-50h8l4 50z"/><path d="M34 84h32"/><circle cx="50" cy="24" r="9"/>',
+    door:'<path d="M34 84V36a16 16 0 0 1 32 0v48"/><path d="M26 84h48"/><path d="M50 20v-8"/>'
   };
-  var LAYOUTS=['a','b','c','d','e','f'];
+  var ORN={
+    a:'<path d="M2 14C2 8 6 4 14 4"/><path d="M5 14c0-5 3-8 8-8"/><circle cx="13" cy="3.2" r="1.1"/>',
+    b:'<path d="M8 2.5l4.5 4.5L8 11.5 3.5 7z"/><path d="M2 14h3.5"/><path d="M10.5 14H14"/>',
+    c:'<path d="M3 3c4.5 0 8.5 2.5 10.5 6.5"/><path d="M3 3c0 4.5 2.5 8.5 6.5 10.5"/><circle cx="11.5" cy="11.5" r="1.3"/>'
+  };
+  var GROUNDS=['k1','k2','k3','k4','k5','k6','k7','k8'];
+  var ORNS=['a','b','c'];
   function hash(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%9973; return h; }
   function coverSpec(b){
     var cv=b.cv||{};
-    var byCat={adab:'ring',falsafa:'spheres',tarikh:'city',qisas:'nights',rihlat:'compass',hikma:'beasts'};
-    var motif=cv.m||byCat[b.category]||'ring';
-    if(!MOTIFS[motif]) motif='ring';
-    var layout=cv.l||LAYOUTS[hash(b.id)%LAYOUTS.length];
-    return {motif:motif, layout:layout};
+    return {
+      g: cv.g || GROUNDS[hash(b.id)%GROUNDS.length],
+      o: cv.o || ORNS[hash(b.id+'o')%ORNS.length],
+      med: (cv.med!==undefined) ? cv.med : b.author,
+      motif: cv.m || 'ring'
+    };
   }
-  var SIG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.6C9.6 4.4 7 4.4 5 5.8v12.4c2-1.4 4.6-1.4 7-.2z"/><path d="M12 5.6c2.4-1.2 5-1.2 7 .2v12.4c-2-1.4-4.6-1.4-7-.2z"/></svg>';
   function coverHTML(b){
-    var sp=coverSpec(b);
-    return '<span class="cover '+b.cover+' cv-'+sp.layout+'">'+
-      '<span class="motif" aria-hidden="true"><svg viewBox="0 0 100 100">'+MOTIFS[sp.motif]+'</svg></span>'+
-      '<span class="cv-in"><span class="t">'+b.title+'</span><span class="rule"></span></span>'+
-      '<span class="sig" aria-hidden="true">'+SIG+'</span>'+
-      '<span class="a">'+b.author+'</span>'+
+    var sp=coverSpec(b), orn='';
+    ['tl','tr','bl','br'].forEach(function(c){
+      orn+='<span class="cn '+c+'" aria-hidden="true"><svg viewBox="0 0 16 16">'+ORN[sp.o]+'</svg></span>';
+    });
+    var medInner = (sp.med && sp.med!=='')
+      ? '<span class="med-t">'+sp.med+'</span>'
+      : '<span class="med-m" aria-hidden="true"><svg viewBox="0 0 100 100">'+(MOTIFS[sp.motif]||MOTIFS.ring)+'</svg></span>';
+    return '<span class="cover '+sp.g+'">'+
+      '<span class="fr" aria-hidden="true"></span>'+orn+
+      '<span class="cv-in">'+
+        '<span class="t">'+b.title+'</span>'+
+        '<span class="med">'+medInner+'</span>'+
+        '<span class="a">تأليف '+b.author+'</span>'+
+      '</span>'+
+      '<span class="pub">مكتبة العقل</span>'+
     '</span>';
   }
 
