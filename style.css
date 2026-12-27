@@ -134,23 +134,64 @@ nav a:hover{color:var(--green); background:rgba(14,74,56,.06)}
 }
 .card:hover{transform:translateY(-3px); border-color:rgba(14,74,56,.28); box-shadow:0 2px 3px rgba(22,36,29,.05), 0 22px 34px -22px rgba(22,36,29,.5)}
 .card:focus-visible{outline:2px solid var(--green); outline-offset:3px}
+/* ---------- covers: per-book drawings, one house signature ---------- */
 .cover{
   position:relative; aspect-ratio:3/4.1; border-radius:10px; overflow:hidden;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   padding:16px 12px; text-align:center; color:#F8F2E4;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), inset -10px 0 14px -8px rgba(0,0,0,.45);
 }
-.cover::before{content:""; position:absolute; inset:9px; border:1px solid rgba(248,242,228,.32); border-radius:5px; pointer-events:none}
-.cover::after{content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:8px; background:linear-gradient(90deg,rgba(0,0,0,.28),transparent)}
-.cover .t{font-family:var(--display); font-weight:700; font-size:clamp(15px,1.6vw,19px); line-height:1.45; position:relative; z-index:1}
-.cover .rule{width:32px; height:2px; background:var(--gold-3); opacity:.85; margin:9px auto 0; border-radius:2px; position:relative; z-index:1}
-.cover .a{position:absolute; bottom:14px; inset-inline:12px; font-size:11px; opacity:.86; z-index:1}
+.cover::before{content:""; position:absolute; inset:9px; border:1px solid rgba(248,242,228,.30); border-radius:5px; pointer-events:none; z-index:1}
+.cover::after{content:""; position:absolute; inset-inline-start:0; top:0; bottom:0; width:8px; background:linear-gradient(90deg,rgba(0,0,0,.28),transparent); z-index:1}
+.cover .motif{position:absolute; inset:0; z-index:0; pointer-events:none}
+.cover .motif svg{width:100%; height:100%; fill:none; stroke:var(--gold-3); stroke-width:1.15; stroke-linecap:round; stroke-linejoin:round; opacity:.40}
+.cover .cv-in{position:relative; z-index:2; display:block; padding:0 2px}
+.cover .t{font-family:var(--display); font-weight:700; font-size:clamp(15px,1.7vw,21px); line-height:1.4; position:relative; z-index:2}
+.cover .rule{width:28px; height:2px; background:var(--gold-3); opacity:.8; margin:8px auto 0; border-radius:2px}
+.cover .a{
+  position:absolute; z-index:2; bottom:13px; inset-inline:13px;
+  font-family:var(--display); font-size:10.5px; line-height:1.3; letter-spacing:.02em;
+  color:var(--gold-3); opacity:.92; padding-top:6px; border-top:1px solid rgba(232,217,181,.34);
+}
+.cover .sig{position:absolute; z-index:2; top:10px; left:10px; width:14px; height:14px; opacity:.5}
+.cover .sig svg{width:14px; height:14px; fill:none; stroke:var(--gold-3); stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+
+/* layout a: drawing large, cropped by the top edge, title in the clear below */
+.cv-a .motif{inset:-14% -6% 38% -6%}
+.cv-a .cv-in{position:absolute; bottom:22%; inset-inline:14px}
+/* layout b: drawing in a top band, title below it */
+.cv-b .motif{inset:6% 12% auto 12%; height:40%}
+.cv-b .cv-in{position:absolute; top:52%; inset-inline:14px}
+.cv-b::before{inset:5% 7% 5% 7%; border-color:rgba(232,217,181,.22)}
+/* layout c: drawing low, title high and aligned to the start edge */
+.cv-c .motif{inset:auto 2% 10% 2%; height:54%}
+.cv-c .cv-in{position:absolute; top:14%; inset-inline:18px; text-align:start}
+.cv-c .rule{margin-inline-start:0}
+.cv-c::before{inset:8px; box-shadow:inset 0 0 0 3px rgba(232,217,181,.14)}
+/* layout d: drawing rising from the bottom edge, title at the top */
+.cv-d .motif{inset:auto 0 -8% 0; height:56%}
+.cv-d .cv-in{position:absolute; top:12%; inset-inline:14px}
+/* layout e: drawing held in a round medallion, title beneath */
+.cv-e .motif{inset:12% 14% 34% 14%}
+.cv-e .cv-in{position:absolute; bottom:26%; inset-inline:18px}
+.cv-e::before{inset:10% 12% 30% 12%; border-radius:50%; border-color:rgba(232,217,181,.34)}
+/* layout f: small drawing above a panel holding the title */
+.cv-f .motif{inset:5% 26% auto 26%; height:24%}
+.cv-f .cv-in{position:absolute; top:36%; inset-inline:14px}
+.cv-f::before{inset:33% 10% auto 10%; height:42%; border-color:rgba(232,217,181,.38)}
+
 .c1{background:linear-gradient(160deg,#155E45,#0A3A2C)}
 .c2{background:linear-gradient(160deg,#9C6B2B,#6E4517)}
 .c3{background:linear-gradient(160deg,#8C3A2E,#5B2018)}
 .c4{background:linear-gradient(160deg,#2B4A63,#16293A)}
 .c5{background:linear-gradient(160deg,#4A3C6B,#2B2242)}
 .c6{background:linear-gradient(160deg,#3F5E3A,#1F3520)}
+.c7{background:linear-gradient(160deg,#1F4E5A,#0C2B33)}
+.c8{background:linear-gradient(160deg,#6E3A24,#3F1D10)}
+.c9{background:linear-gradient(160deg,#3B3F63,#1C1F38)}
+.c10{background:linear-gradient(160deg,#5A5B33,#2E2F16)}
+.c11{background:linear-gradient(160deg,#5B4A3A,#2C231B)}
+.c12{background:linear-gradient(160deg,#2A2A2E,#141416)}
 .card .cm{display:flex; align-items:center; justify-content:space-between; margin-top:10px; font-size:11.5px; color:var(--gold)}
 .card .cm .sample{color:var(--ink-faint)}
 .empty,.loadfail{font-size:14px; color:var(--ink-faint); padding:22px 0}
