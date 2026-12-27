@@ -96,7 +96,7 @@
           <div class="sec-kicker">تصفح حسب الموضوع</div>
           <h2>الكتب</h2>
         </div>
-        <p class="sec-note">سبعة كتب تُقرأ الآن بنصها الكامل، باباً باباً أو قسماً قسماً. والباقي مدخلات أولية تُستبدل بنسخها الكاملة كتاباً بعد كتاب.</p>
+        <p class="sec-note">ثمانية كتب تُقرأ الآن: بعضها كامل، وبعضها الكتاب الأول منه. والباقي مدخلات أولية تُستبدل بنسخها الكاملة كتاباً بعد كتاب.</p>
       </div>
 
       <div class="chips" id="chips" role="group" aria-label="تصفية حسب الموضوع"></div>
@@ -261,7 +261,7 @@
     var list=DATA.books.filter(matches);
     grid.innerHTML=list.map(function(b){
       return '<a class="card" href="#/book/'+b.id+'">'+
-        '<span class="cover '+b.cover+'"><span class="t">'+b.title+'</span><span class="rule"></span><span class="a">'+b.author+'</span></span>'+
+        coverHTML(b)+
         '<span class="cm"><span>'+catName(b.category)+'</span><span class="sample'+(b.read?' is-live':'')+'">'+(b.read?(b.read.cardLabel||'نص كامل'):'مدخل تعريفي')+'</span></span>'+
       '</a>';
     }).join('');
@@ -286,7 +286,7 @@
     detailBody.innerHTML=
       '<a class="back" href="#books">→ العودة إلى الكتب</a>'+
       '<div class="detail-grid">'+
-        '<div class="detail-cover"><span class="cover '+b.cover+'"><span class="t">'+b.title+'</span><span class="rule"></span><span class="a">'+b.author+'</span></span></div>'+
+        '<div class="detail-cover">'+coverHTML(b)+'</div>'+
         '<div>'+
           '<h1>'+b.title+'</h1>'+
           '<p class="byline">'+b.author+' · '+b.died+'</p>'+
@@ -310,6 +310,55 @@
             : '<p class="detail-note">هذا مدخل تعريفي: النص الكامل لم يُضف بعد، وزر القراءة يبقى معطلاً حتى تُرفع النسخة الكاملة.</p>')+
         '</div>'+
       '</div>';
+  }
+
+
+  /* ---------- covers: one drawing per book, one signature for the house ---------- */
+  var MOTIFS={
+    /* two beasts facing each other: the fables told on animals' tongues */
+    beasts:'<path d="M50 84c-13 0-22-7-22-17 0-9 10-15 22-15s22 6 22 15c0 10-9 17-22 17z"/><ellipse cx="27" cy="42" rx="7" ry="9"/><ellipse cx="43" cy="28" rx="7" ry="9"/><ellipse cx="60" cy="28" rx="7" ry="9"/><ellipse cx="76" cy="42" rx="7" ry="9"/>',
+    /* a collar with its pendant: the ring of the dove */
+    ring:'<circle cx="50" cy="42" r="22"/><circle cx="50" cy="42" r="15"/><path d="M50 64v10"/><path d="M44 74h12l-6 9z"/>',
+    /* an arch with rays behind it: the gate */
+    gate:'<path d="M28 82V50a22 22 0 0 1 44 0v32"/><path d="M28 82h44"/><path d="M50 12v10"/><path d="M26 22l7 7"/><path d="M74 22l-7 7"/>',
+    /* concentric spheres: the lone thinker working out the heavens */
+    spheres:'<circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="20"/><circle cx="50" cy="50" r="9"/><path d="M50 8v10"/><path d="M50 82v10"/>',
+    /* domes and a minaret: the built world */
+    city:'<path d="M12 82h76"/><path d="M20 82V62a10 10 0 0 1 20 0v20"/><path d="M48 82V54a12 12 0 0 1 24 0v28"/><path d="M76 82V46"/><path d="M76 42v-6"/>',
+    /* crescent and stars: the nights */
+    nights:'<path d="M62 24a28 28 0 1 0 0 52 22 22 0 1 1 0-52z"/><path d="M74 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M82 58l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/>',
+    /* a coin with a square hole: the misers' hoard */
+    coin:'<circle cx="50" cy="50" r="28"/><rect x="42" y="42" width="16" height="16"/><path d="M50 14v8"/><path d="M50 78v8"/>',
+    /* a balance: character weighed */
+    scales:'<path d="M50 16v60"/><path d="M22 30h56"/><path d="M22 30l-8 16a9 9 0 0 0 16 0z"/><path d="M78 30l-8 16a9 9 0 0 0 16 0z"/><path d="M38 80h24"/>',
+    /* a spiral: folly turning on itself */
+    spiral:'<path d="M50 50a6 6 0 1 1 6 6 12 12 0 0 1-12-12 18 18 0 0 1 18-18 24 24 0 0 1 24 24 30 30 0 0 1-30 30 36 36 0 0 1-36-36"/>',
+    /* compass rose and a route: the traveller */
+    compass:'<path d="M50 14l7 29 29 7-29 7-7 29-7-29-29-7 29-7z"/><circle cx="50" cy="50" r="34"/>',
+    /* an obelisk under a sun: the city abroad */
+    obelisk:'<path d="M42 84l4-52h8l4 52z"/><path d="M34 84h32"/><circle cx="50" cy="22" r="9"/><path d="M50 4v5"/>',
+    /* a door standing open with light behind it: the way out of hardship */
+    door:'<path d="M34 84V36a16 16 0 0 1 32 0v48"/><path d="M26 84h48"/><path d="M50 20v-8"/><path d="M66 30l6-6"/><path d="M34 30l-6-6"/>'
+  };
+  var LAYOUTS=['a','b','c','d','e','f'];
+  function hash(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%9973; return h; }
+  function coverSpec(b){
+    var cv=b.cv||{};
+    var byCat={adab:'ring',falsafa:'spheres',tarikh:'city',qisas:'nights',rihlat:'compass',hikma:'beasts'};
+    var motif=cv.m||byCat[b.category]||'ring';
+    if(!MOTIFS[motif]) motif='ring';
+    var layout=cv.l||LAYOUTS[hash(b.id)%LAYOUTS.length];
+    return {motif:motif, layout:layout};
+  }
+  var SIG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.6C9.6 4.4 7 4.4 5 5.8v12.4c2-1.4 4.6-1.4 7-.2z"/><path d="M12 5.6c2.4-1.2 5-1.2 7 .2v12.4c-2-1.4-4.6-1.4-7-.2z"/></svg>';
+  function coverHTML(b){
+    var sp=coverSpec(b);
+    return '<span class="cover '+b.cover+' cv-'+sp.layout+'">'+
+      '<span class="motif" aria-hidden="true"><svg viewBox="0 0 100 100">'+MOTIFS[sp.motif]+'</svg></span>'+
+      '<span class="cv-in"><span class="t">'+b.title+'</span><span class="rule"></span></span>'+
+      '<span class="sig" aria-hidden="true">'+SIG+'</span>'+
+      '<span class="a">'+b.author+'</span>'+
+    '</span>';
   }
 
   function bookById(id){
