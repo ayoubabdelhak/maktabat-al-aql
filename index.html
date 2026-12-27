@@ -96,7 +96,7 @@
           <div class="sec-kicker">تصفح حسب الموضوع</div>
           <h2>الكتب</h2>
         </div>
-        <p class="sec-note">ستة كتب تُقرأ الآن بنصها الكامل، باباً باباً أو قسماً قسماً. والباقي مدخلات أولية تُستبدل بنسخها الكاملة كتاباً بعد كتاب.</p>
+        <p class="sec-note">سبعة كتب تُقرأ الآن بنصها الكامل، باباً باباً أو قسماً قسماً. والباقي مدخلات أولية تُستبدل بنسخها الكاملة كتاباً بعد كتاب.</p>
       </div>
 
       <div class="chips" id="chips" role="group" aria-label="تصفية حسب الموضوع"></div>
@@ -325,8 +325,8 @@
     var rd=(b&&b.read)||{};
     var src=rd.source||'https://ar.wikisource.org/wiki/';
     var name=(b&&b.title)||'';
-    var note=(rd.note==='sections')
-      ? '<p>المصدر يسرد نص الكتاب متتابعاً بلا عناوين أبواب داخل النص، فقُسِّم هنا إلى أقسام متساوية تُقرأ على الهاتف.</p>' : '';
+    var noteText=rd.noteText || ((rd.note==='sections') ? 'المصدر يسرد نص الكتاب متتابعاً بلا عناوين أبواب داخل النص، فقُسِّم هنا إلى أقسام متساوية تُقرأ على الهاتف.' : '');
+    var note=noteText ? '<p>'+noteText+'</p>' : '';
     return '<div class="credit">'+
       '<div class="credit-h">المصدر والرخصة</div>'+
       '<p>النص مأخوذ من <a href="'+src+'" target="_blank" rel="noopener">ويكي مصدر — '+name+'</a>.</p>'+
