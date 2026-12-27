@@ -336,13 +336,17 @@
   var GROUNDS=['k1','k2','k3','k4','k5','k6','k7','k8'];
   var ORNS=['a','b','c'];
   function hash(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%9973; return h; }
+  var MOTIF_BY_ID={
+    kalila:'beasts', tawq:'ring', ghufran:'gate', hayy:'spheres', muqaddima:'city',
+    layali:'nights', bukhala:'coin', akhlaq:'scales', hamqa:'spiral',
+    battuta:'compass', ibriz:'obelisk', faraj:'door'
+  };
   function coverSpec(b){
     var cv=b.cv||{};
     return {
       g: cv.g || GROUNDS[hash(b.id)%GROUNDS.length],
       o: cv.o || ORNS[hash(b.id+'o')%ORNS.length],
-      med: (cv.med!==undefined) ? cv.med : b.author,
-      motif: cv.m || 'ring'
+      motif: cv.m || MOTIF_BY_ID[b.id] || 'ring'
     };
   }
   function coverHTML(b){
@@ -350,9 +354,7 @@
     ['tl','tr','bl','br'].forEach(function(c){
       orn+='<span class="cn '+c+'" aria-hidden="true"><svg viewBox="0 0 16 16">'+ORN[sp.o]+'</svg></span>';
     });
-    var medInner = (sp.med && sp.med!=='')
-      ? '<span class="med-t">'+sp.med+'</span>'
-      : '<span class="med-m" aria-hidden="true"><svg viewBox="0 0 100 100">'+(MOTIFS[sp.motif]||MOTIFS.ring)+'</svg></span>';
+    var medInner = '<span class="med-m" aria-hidden="true"><svg viewBox="0 0 100 100">'+(MOTIFS[sp.motif]||MOTIFS.ring)+'</svg></span>';
     return '<span class="cover '+sp.g+'">'+
       '<span class="fr" aria-hidden="true"></span>'+orn+
       '<span class="cv-in">'+
