@@ -42,7 +42,9 @@
       "blurb": "حكايات على ألسنة الحيوان، نقلها ابن المقفع إلى العربية من الفارسية، وصارت أصلاً لكل حكاية عربية عن الحكم والسياسة.",
       "read": {
         "dir": "books/kalila-wa-dimna/",
-        "chapters": 19
+        "chapters": 19,
+        "source": "https://ar.wikisource.org/wiki/%D9%83%D9%84%D9%8A%D9%84%D8%A9_%D9%88%D8%AF%D9%85%D9%86%D8%A9",
+        "label": "الأبواب"
       }
     },
     {
@@ -53,7 +55,13 @@
       "category": "adab",
       "pages": 180,
       "cover": "c3",
-      "blurb": "رسالة في الحب وأحواله، كتبها فقيه أندلسي بلسان أديب. من أجمل ما كُتب في وصف العاطفة عند العرب."
+      "blurb": "رسالة في الحب وأحواله، كتبها فقيه أندلسي بلسان أديب. من أجمل ما كُتب في وصف العاطفة عند العرب.",
+      "read": {
+        "dir": "books/tawq-al-hamama/",
+        "chapters": 32,
+        "source": "https://ar.wikisource.org/wiki/%D8%B7%D9%88%D9%82_%D8%A7%D9%84%D8%AD%D9%85%D8%A7%D9%85%D8%A9",
+        "label": "الأبواب"
+      }
     },
     {
       "id": "ghufran",
@@ -73,7 +81,14 @@
       "category": "falsafa",
       "pages": 120,
       "cover": "c2",
-      "blurb": "طفل ينشأ وحده في جزيرة، فيصل بعقله إلى معرفة العالم. قصة فلسفية قصيرة تُقرأ في جلسة."
+      "blurb": "طفل ينشأ وحده في جزيرة، فيصل بعقله إلى معرفة العالم. قصة فلسفية قصيرة تُقرأ في جلسة.",
+      "read": {
+        "dir": "books/hayy-ibn-yaqzan/",
+        "chapters": 4,
+        "source": "https://ar.wikisource.org/wiki/%D8%AD%D9%8A_%D8%A8%D9%86_%D9%8A%D9%82%D8%B8%D8%A7%D9%86",
+        "label": "الأقسام",
+        "note": "sections"
+      }
     },
     {
       "id": "muqaddima",
@@ -103,7 +118,14 @@
       "category": "adab",
       "pages": 210,
       "cover": "c1",
-      "blurb": "أخبار البخلاء وأحاديثهم، كتبها الجاحظ بروح ساخرة جعلتها من أمتع كتب النثر العربي."
+      "blurb": "أخبار البخلاء وأحاديثهم، كتبها الجاحظ بروح ساخرة جعلتها من أمتع كتب النثر العربي.",
+      "read": {
+        "dir": "books/al-bukhala/",
+        "chapters": 11,
+        "source": "https://ar.wikisource.org/wiki/%D8%A7%D9%84%D8%A8%D8%AE%D9%84%D8%A7%D8%A1",
+        "label": "الأقسام",
+        "note": "sections"
+      }
     },
     {
       "id": "akhlaq",
