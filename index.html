@@ -96,7 +96,7 @@
           <div class="sec-kicker">تصفح حسب الموضوع</div>
           <h2>الكتب</h2>
         </div>
-        <p class="sec-note">مدخلات أولية لعرض الشكل. النصوص الكاملة تُضاف عند الإطلاق، ويُستبدل كل مدخل بنسخته الكاملة.</p>
+        <p class="sec-note">«كليلة ودمنة» يُقرأ الآن بنصه الكامل، باباً باباً. والباقي مدخلات أولية تُستبدل بنسخها الكاملة كتاباً بعد كتاب.</p>
       </div>
 
       <div class="chips" id="chips" role="group" aria-label="تصفية حسب الموضوع"></div>
@@ -133,6 +133,10 @@
 
 <main id="detail" hidden>
   <div class="wrap" id="detail-body"></div>
+</main>
+
+<main id="reader" hidden>
+  <div class="wrap" id="reader-body"></div>
 </main>
 
 <footer>
@@ -184,7 +188,8 @@
       empty=document.getElementById('empty'), fail=document.getElementById('loadfail'),
       q=document.getElementById('q'), clearBtn=document.getElementById('clear'),
       home=document.getElementById('home'), detail=document.getElementById('detail'),
-      detailBody=document.getElementById('detail-body'), dlg=document.getElementById('dlg');
+      detailBody=document.getElementById('detail-body'), dlg=document.getElementById('dlg'),
+      reader=document.getElementById('reader'), readerBody=document.getElementById('reader-body');
 
   function norm(s){
     return (s||'').toString()
@@ -257,7 +262,7 @@
     grid.innerHTML=list.map(function(b){
       return '<a class="card" href="#/book/'+b.id+'">'+
         '<span class="cover '+b.cover+'"><span class="t">'+b.title+'</span><span class="rule"></span><span class="a">'+b.author+'</span></span>'+
-        '<span class="cm"><span>'+catName(b.category)+'</span><span class="sample">مدخل تعريفي</span></span>'+
+        '<span class="cm"><span>'+catName(b.category)+'</span><span class="sample'+(b.read?' is-live':'')+'">'+(b.read?'نص كامل':'مدخل تعريفي')+'</span></span>'+
       '</a>';
     }).join('');
     empty.hidden = list.length>0;
@@ -290,20 +295,135 @@
             '<div><dt>القسم</dt><dd>'+catName(b.category)+'</dd></div>'+
             '<div><dt>المؤلف</dt><dd>'+b.author+'</dd></div>'+
             '<div><dt>الوفاة</dt><dd>'+b.died+'</dd></div>'+
-            '<div><dt>الصفحات</dt><dd>'+b.pages+'</dd></div>'+
+            (b.read
+              ? '<div><dt>الأبواب</dt><dd>'+arNum(b.read.chapters)+' باباً</dd></div>'
+              : '<div><dt>الصفحات</dt><dd>'+b.pages+'</dd></div>')+
           '</dl>'+
           '<div class="detail-actions">'+
-            '<button class="btn btn-primary is-off" type="button" disabled>اقرأ النص الكامل</button>'+
+            (b.read
+              ? '<a class="btn btn-primary" href="#/read/'+b.id+'">اقرأ النص الكامل</a>'
+              : '<button class="btn btn-primary is-off" type="button" disabled>اقرأ النص الكامل</button>')+
             '<button class="btn btn-ghost" type="button" data-soon="summaries">ملخص الكتاب</button>'+
           '</div>'+
-          '<p class="detail-note">هذا مدخل تعريفي: النص الكامل لم يُضف بعد، وزر القراءة يبقى معطلاً حتى تُرفع النسخة الكاملة.</p>'+
+          (b.read
+            ? '<p class="detail-note is-live">النص كامل، باباً باباً، يُقرأ على الهاتف بلا تحميل.</p>'+credit()
+            : '<p class="detail-note">هذا مدخل تعريفي: النص الكامل لم يُضف بعد، وزر القراءة يبقى معطلاً حتى تُرفع النسخة الكاملة.</p>')+
         '</div>'+
       '</div>';
+  }
+
+  function bookById(id){
+    var b=null; if(DATA) DATA.books.forEach(function(x){ if(x.id===id) b=x; });
+    return b;
+  }
+
+  function arNum(n){
+    return String(n).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; });
+  }
+
+  function credit(){
+    return '<div class="credit">'+
+      '<div class="credit-h">المصدر والرخصة</div>'+
+      '<p>النص مأخوذ من <a href="https://ar.wikisource.org/wiki/%D9%83%D9%84%D9%8A%D9%84%D8%A9_%D9%88%D8%AF%D9%85%D9%86%D8%A9" target="_blank" rel="noopener">ويكي مصدر — كليلة ودمنة</a>.</p>'+
+      '<p>النص الأصلي ملك عام: مؤلفه توفي قبل أكثر من سبعين سنة. وصفحات ويكي مصدر منشورة برخصة المشاع الإبداعي: نَسب المُصَنَّف – الترخيص بالمثل ٤.٠ (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</p>'+
+      '<p>أُعيد تنسيق النص هنا وتقسيمه إلى أبواب ليُقرأ على الهاتف. هذه النسخة المُعاد تنسيقها تحمل الرخصة نفسها (CC BY-SA 4.0): من ينشرها أو يعدّلها يذكر ويكي مصدر ويرخّص نسخته بالرخصة نفسها.</p>'+
+    '</div>';
+  }
+
+  var RD={id:null, idx:null, parts:{}};
+
+  function openReader(id, n){
+    var b=bookById(id);
+    if(!b || !b.read){ location.hash='#/book/'+id; return; }
+    home.hidden=true; detail.hidden=true; reader.hidden=false;
+    if(RD.idx && RD.id===id){ loadChapter(n||1); return; }
+    RD={id:id, idx:null, parts:{}};
+    readerBody.innerHTML='<a class="back" href="#/book/'+id+'">→ العودة إلى صفحة الكتاب</a><p class="reader-load">جارٍ تحميل النص…</p>';
+    fetch(b.read.dir+'index.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(ix){
+      RD.idx=ix; buildReaderShell(b); loadChapter(n||1);
+    }).catch(function(){
+      readerBody.innerHTML='<a class="back" href="#/book/'+id+'">→ العودة إلى صفحة الكتاب</a>'+
+        '<p class="loadfail">لم يُقرأ نص الكتاب. تأكد من الاتصال ثم أعد تحميل الصفحة.</p>';
+    });
+  }
+
+  function buildReaderShell(b){
+    var ix=RD.idx, toc='', opts='';
+    ix.chapters.forEach(function(c){
+      toc+='<li><a data-n="'+c.n+'" href="#/read/'+RD.id+'/'+c.n+'">'+c.title+'</a></li>';
+      opts+='<option value="'+c.n+'">'+arNum(c.n)+'. '+c.title+'</option>';
+    });
+    readerBody.innerHTML=
+      '<div class="reader-top">'+
+        '<a class="back" href="#/book/'+RD.id+'">→ العودة إلى صفحة الكتاب</a>'+
+        '<div class="reader-book"><span>'+ix.title+'</span><span class="dot">·</span><span>'+ix.author+'</span></div>'+
+      '</div>'+
+      '<div class="reader-grid">'+
+        '<nav class="toc" aria-label="فهرس الأبواب">'+
+          '<div class="toc-h">الفهرس</div>'+
+          '<ol id="tocList">'+toc+'</ol>'+
+        '</nav>'+
+        '<div class="reader-main">'+
+          '<div class="chap-pick"><label for="chapSel">انتقل إلى باب</label><select id="chapSel">'+opts+'</select></div>'+
+          '<article class="prose" id="prose"></article>'+
+          '<div class="chap-nav" id="chapNav"></div>'+
+          credit()+
+        '</div>'+
+      '</div>';
+    document.getElementById('chapSel').addEventListener('change',function(){
+      location.hash='#/read/'+RD.id+'/'+this.value;
+    });
+  }
+
+  function loadChapter(n){
+    var ix=RD.idx, b=bookById(RD.id);
+    var list=ix.chapters, meta=null, i;
+    for(i=0;i<list.length;i++) if(list[i].n===n) meta=list[i];
+    if(!meta) meta=list[0];
+    var part=meta.part;
+    if(!RD.parts[part]){
+      var prose0=document.getElementById('prose');
+      if(prose0) prose0.innerHTML='<p class="reader-load">جارٍ تحميل الباب…</p>';
+      fetch(b.read.dir+'p'+part+'.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(p){
+        RD.parts[part]=p; loadChapter(meta.n);
+      }).catch(function(){
+        var p2=document.getElementById('prose');
+        if(p2) p2.innerHTML='<p class="loadfail">لم يُقرأ نص هذا الباب. أعد المحاولة.</p>';
+      });
+      return;
+    }
+    var ch=null, partData=RD.parts[part];
+    for(i=0;i<partData.chapters.length;i++) if(partData.chapters[i].n===meta.n) ch=partData.chapters[i];
+    if(!ch) return;
+    var words=0; ch.paras.forEach(function(p){ words+=p.split(/\s+/).length; });
+    var body=ch.paras.map(function(p){ return '<p>'+p+'</p>'; }).join('');
+    document.getElementById('prose').innerHTML='<h1>'+ch.title+'</h1>'+
+      '<p class="chap-meta">الباب '+arNum(meta.n)+' من '+arNum(list.length)+' · نحو '+arNum(words)+' كلمة</p>'+body;
+
+    var prev=null, next=null;
+    for(i=0;i<list.length;i++){
+      if(list[i].n===meta.n){ prev=list[i-1]||null; next=list[i+1]||null; }
+    }
+    document.getElementById('chapNav').innerHTML=
+      (prev ? '<a class="chap-btn" href="#/read/'+RD.id+'/'+prev.n+'"><span class="cb-k">الباب السابق</span><span class="cb-t">'+prev.title+'</span></a>' : '<span class="chap-btn is-off"><span class="cb-k">الباب السابق</span><span class="cb-t">لا باب قبله</span></span>')+
+      (next ? '<a class="chap-btn next" href="#/read/'+RD.id+'/'+next.n+'"><span class="cb-k">الباب التالي</span><span class="cb-t">'+next.title+'</span></a>' : '<span class="chap-btn next is-off"><span class="cb-k">الباب التالي</span><span class="cb-t">نهاية الكتاب</span></span>');
+
+    var sel=document.getElementById('chapSel'); if(sel) sel.value=String(meta.n);
+    var links=document.querySelectorAll('#tocList a');
+    for(i=0;i<links.length;i++){
+      if(links[i].getAttribute('data-n')===String(meta.n)){ links[i].classList.add('is-on'); links[i].setAttribute('aria-current','page'); }
+      else { links[i].classList.remove('is-on'); links[i].removeAttribute('aria-current'); }
+    }
+    document.title=ch.title+' — '+ix.title;
+    window.scrollTo(0,0);
   }
 
   function route(){
     var h=location.hash||'';
     var m=h.match(/^#\/book\/([a-z0-9-]+)/i);
+    var r=h.match(/^#\/read\/([a-z0-9-]+)(?:\/(\d+))?/i);
+    if(r){ openReader(r[1], r[2]?parseInt(r[2],10):1); return; }
+    reader.hidden=true;
     if(m){
       renderDetail(m[1]);
       home.hidden=true; detail.hidden=false; window.scrollTo(0,0);
