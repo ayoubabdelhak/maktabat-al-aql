@@ -296,7 +296,7 @@
             '<div><dt>المؤلف</dt><dd>'+b.author+'</dd></div>'+
             '<div><dt>الوفاة</dt><dd>'+b.died+'</dd></div>'+
             (b.read
-              ? '<div><dt>الأبواب</dt><dd>'+arNum(b.read.chapters)+' باباً</dd></div>'
+              ? '<div><dt>'+(b.read.label||'الأبواب')+'</dt><dd>'+arNum(b.read.chapters)+(b.read.label==='الأقسام'?' قسماً':' باباً')+'</dd></div>'
               : '<div><dt>الصفحات</dt><dd>'+b.pages+'</dd></div>')+
           '</dl>'+
           '<div class="detail-actions">'+
@@ -306,7 +306,7 @@
             '<button class="btn btn-ghost" type="button" data-soon="summaries">ملخص الكتاب</button>'+
           '</div>'+
           (b.read
-            ? '<p class="detail-note is-live">النص كامل، باباً باباً، يُقرأ على الهاتف بلا تحميل.</p>'+credit()
+            ? '<p class="detail-note is-live">النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل.</p>'+credit(b)
             : '<p class="detail-note">هذا مدخل تعريفي: النص الكامل لم يُضف بعد، وزر القراءة يبقى معطلاً حتى تُرفع النسخة الكاملة.</p>')+
         '</div>'+
       '</div>';
@@ -321,12 +321,18 @@
     return String(n).replace(/[0-9]/g,function(d){ return '٠١٢٣٤٥٦٧٨٩'[+d]; });
   }
 
-  function credit(){
+  function credit(b){
+    var rd=(b&&b.read)||{};
+    var src=rd.source||'https://ar.wikisource.org/wiki/';
+    var name=(b&&b.title)||'';
+    var note=(rd.note==='sections')
+      ? '<p>المصدر يسرد نص الكتاب متتابعاً بلا عناوين أبواب داخل النص، فقُسِّم هنا إلى أقسام متساوية تُقرأ على الهاتف.</p>' : '';
     return '<div class="credit">'+
       '<div class="credit-h">المصدر والرخصة</div>'+
-      '<p>النص مأخوذ من <a href="https://ar.wikisource.org/wiki/%D9%83%D9%84%D9%8A%D9%84%D8%A9_%D9%88%D8%AF%D9%85%D9%86%D8%A9" target="_blank" rel="noopener">ويكي مصدر — كليلة ودمنة</a>.</p>'+
+      '<p>النص مأخوذ من <a href="'+src+'" target="_blank" rel="noopener">ويكي مصدر — '+name+'</a>.</p>'+
       '<p>النص الأصلي ملك عام: مؤلفه توفي قبل أكثر من سبعين سنة. وصفحات ويكي مصدر منشورة برخصة المشاع الإبداعي: نَسب المُصَنَّف – الترخيص بالمثل ٤.٠ (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ar" target="_blank" rel="noopener">CC BY-SA 4.0</a>).</p>'+
-      '<p>أُعيد تنسيق النص هنا وتقسيمه إلى أبواب ليُقرأ على الهاتف. هذه النسخة المُعاد تنسيقها تحمل الرخصة نفسها (CC BY-SA 4.0): من ينشرها أو يعدّلها يذكر ويكي مصدر ويرخّص نسخته بالرخصة نفسها.</p>'+
+      '<p>أُعيد تنسيق النص هنا وتقسيمه ليُقرأ على الهاتف. هذه النسخة المُعاد تنسيقها تحمل الرخصة نفسها (CC BY-SA 4.0): من ينشرها أو يعدّلها يذكر ويكي مصدر ويرخّص نسخته بالرخصة نفسها.</p>'+
+      note+
     '</div>';
   }
 
@@ -367,7 +373,7 @@
           '<div class="chap-pick"><label for="chapSel">انتقل إلى باب</label><select id="chapSel">'+opts+'</select></div>'+
           '<article class="prose" id="prose"></article>'+
           '<div class="chap-nav" id="chapNav"></div>'+
-          credit()+
+          credit(b)+
         '</div>'+
       '</div>';
     document.getElementById('chapSel').addEventListener('change',function(){
@@ -377,6 +383,7 @@
 
   function loadChapter(n){
     var ix=RD.idx, b=bookById(RD.id);
+    var unit=(b.read && b.read.label==='الأقسام') ? 'القسم' : 'الباب';
     var list=ix.chapters, meta=null, i;
     for(i=0;i<list.length;i++) if(list[i].n===n) meta=list[i];
     if(!meta) meta=list[0];
@@ -398,15 +405,15 @@
     var words=0; ch.paras.forEach(function(p){ words+=p.split(/\s+/).length; });
     var body=ch.paras.map(function(p){ return '<p>'+p+'</p>'; }).join('');
     document.getElementById('prose').innerHTML='<h1>'+ch.title+'</h1>'+
-      '<p class="chap-meta">الباب '+arNum(meta.n)+' من '+arNum(list.length)+' · نحو '+arNum(words)+' كلمة</p>'+body;
+      '<p class="chap-meta">'+unit+' '+arNum(meta.n)+' من '+arNum(list.length)+' · نحو '+arNum(words)+' كلمة</p>'+body;
 
     var prev=null, next=null;
     for(i=0;i<list.length;i++){
       if(list[i].n===meta.n){ prev=list[i-1]||null; next=list[i+1]||null; }
     }
     document.getElementById('chapNav').innerHTML=
-      (prev ? '<a class="chap-btn" href="#/read/'+RD.id+'/'+prev.n+'"><span class="cb-k">الباب السابق</span><span class="cb-t">'+prev.title+'</span></a>' : '<span class="chap-btn is-off"><span class="cb-k">الباب السابق</span><span class="cb-t">لا باب قبله</span></span>')+
-      (next ? '<a class="chap-btn next" href="#/read/'+RD.id+'/'+next.n+'"><span class="cb-k">الباب التالي</span><span class="cb-t">'+next.title+'</span></a>' : '<span class="chap-btn next is-off"><span class="cb-k">الباب التالي</span><span class="cb-t">نهاية الكتاب</span></span>');
+      (prev ? '<a class="chap-btn" href="#/read/'+RD.id+'/'+prev.n+'"><span class="cb-k">'+unit+' السابق</span><span class="cb-t">'+prev.title+'</span></a>' : '<span class="chap-btn is-off"><span class="cb-k">'+unit+' السابق</span><span class="cb-t">لا باب قبله</span></span>')+
+      (next ? '<a class="chap-btn next" href="#/read/'+RD.id+'/'+next.n+'"><span class="cb-k">'+unit+' التالي</span><span class="cb-t">'+next.title+'</span></a>' : '<span class="chap-btn next is-off"><span class="cb-k">'+unit+' التالي</span><span class="cb-t">نهاية الكتاب</span></span>');
 
     var sel=document.getElementById('chapSel'); if(sel) sel.value=String(meta.n);
     var links=document.querySelectorAll('#tocList a');
