@@ -96,7 +96,7 @@
           <div class="sec-kicker">تصفح حسب الموضوع</div>
           <h2>الكتب</h2>
         </div>
-        <p class="sec-note">ثمانية كتب تُقرأ الآن: بعضها كامل، وبعضها الكتاب الأول منه. والباقي مدخلات أولية تُستبدل بنسخها الكاملة كتاباً بعد كتاب.</p>
+        <p class="sec-note">خمسة عشر كتاباً تُقرأ الآن: بعضها كامل، وبعضها جزءٌ واحد منه (كالمقدمة والرحلة). والباقي مدخلان أوليان يبقيان مدخلين حتى توجد نسخة كاملة نظيفة.</p>
       </div>
 
       <div class="chips" id="chips" role="group" aria-label="تصفية حسب الموضوع"></div>
@@ -326,6 +326,11 @@
     spiral:'<path d="M50 50a6 6 0 1 1 6 6 12 12 0 0 1-12-12 18 18 0 0 1 18-18 24 24 0 0 1 24 24 30 30 0 0 1-30 30 36 36 0 0 1-36-36"/>',
     compass:'<path d="M50 14l7 29 29 7-29 7-7 29-7-29-29-7 29-7z"/><circle cx="50" cy="50" r="34"/>',
     obelisk:'<path d="M42 84l4-50h8l4 50z"/><path d="M34 84h32"/><circle cx="50" cy="24" r="9"/>',
+    arch:'<path d="M30 84V46a20 20 0 0 1 40 0v38"/><path d="M22 84h56"/><path d="M42 84V54a8 8 0 0 1 16 0v30"/>',
+    quill:'<path d="M80 16c-24 4-42 20-48 44l-5 24 24-5c24-6 40-24 44-48z"/><path d="M27 73l18-18"/><path d="M48 40c8-6 16-10 24-12"/>',
+    lamp:'<path d="M32 64h36v14a6 6 0 0 1-6 6H38a6 6 0 0 1-6-6z"/><path d="M50 64V52"/><path d="M44 52c0-6 3-9 6-13 3 4 6 7 6 13z"/><path d="M34 40c4-9 9-13 16-13s12 4 16 13"/>',
+    star:'<path d="M50 14l9 25 26 2-20 17 6 26-21-14-21 14 6-26-20-17 26-2z"/>',
+    inkwell:'<path d="M30 60h40v20a6 6 0 0 1-6 6H36a6 6 0 0 1-6-6z"/><path d="M25 60h50"/><path d="M50 60V40"/><path d="M50 40c-7-5-7-16 0-22 7 6 7 17 0 22z"/>',
     door:'<path d="M34 84V36a16 16 0 0 1 32 0v48"/><path d="M26 84h48"/><path d="M50 20v-8"/>'
   };
   var ORN={
@@ -339,7 +344,8 @@
   var MOTIF_BY_ID={
     kalila:'beasts', tawq:'ring', ghufran:'gate', hayy:'spheres', muqaddima:'city',
     layali:'nights', bukhala:'coin', akhlaq:'scales', hamqa:'spiral',
-    battuta:'compass', ibriz:'obelisk', faraj:'door'
+    battuta:'compass', ibriz:'obelisk', faraj:'door',
+    hariri:'arch', hamadhani:'quill', munqidh:'lamp', tawabi:'star', bian:'inkwell'
   };
   function coverSpec(b){
     var cv=b.cv||{};
@@ -460,7 +466,8 @@
 
   function loadChapter(n){
     var ix=RD.idx, b=bookById(RD.id);
-    var unit=(b.read && b.read.label==='الأقسام') ? 'القسم' : ((b.read && b.read.label==='الفصول') ? 'الفصل' : 'الباب');
+    var UNITS={'الأقسام':'القسم','الفصول':'الفصل','الأبواب':'الباب','الحكايات':'حكاية','المقامات':'مقامة'};
+    var unit=UNITS[(b.read&&b.read.label)||'']||'الباب';
     var list=ix.chapters, meta=null, i;
     for(i=0;i<list.length;i++) if(list[i].n===n) meta=list[i];
     if(!meta) meta=list[0];
