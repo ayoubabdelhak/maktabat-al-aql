@@ -357,7 +357,8 @@
     hariri:'arch', hamadhani:'quill', munqidh:'lamp', tawabi:'star', bian:'inkwell',
     yaqubi:'scroll', tajarib:'crown', ajayib:'bird', fihrist:'books', idrisi:'globe',
     tabari1:'tower', tabari2:'tower', iqd:'gem', ibar:'hourglass',
-    bidaya1:'tree', bidaya2:'tree', siyar1:'star', mujam1:'globe'
+    bidaya1:'tree', bidaya2:'tree', siyar1:'star', mujam1:'globe',
+    ajnihah:'bird', arwah:'spiral', nazarat:'inkwell', tijara:'scales', tabaqat1:'scroll'
   };
   function coverSpec(b){
     var cv=b.cv||{};
@@ -394,7 +395,7 @@
   }
 
   function unitSuffix(label){
-    var m={'الأقسام':' قسماً','الفصول':' فصلاً','الأبواب':' باباً','الحكايات':' حكاية','المقامات':' مقامة','السنوات':' سنة','التراجم':' ترجمة','المداخل':' مدخلاً'};
+    var m={'الأقسام':' قسماً','الفصول':' فصلاً','الأبواب':' باباً','الحكايات':' حكاية','المقامات':' مقامة','السنوات':' سنة','التراجم':' ترجمة','المداخل':' مدخلاً','المقالات':' مقالاً'};
     return m[label]||' باباً';
   }
 
@@ -483,7 +484,7 @@
 
   function loadChapter(n){
     var ix=RD.idx, b=bookById(RD.id);
-    var UNITS={'الأقسام':'القسم','الفصول':'الفصل','الأبواب':'الباب','الحكايات':'حكاية','المقامات':'مقامة','السنوات':'السنة','التراجم':'الترجمة','المداخل':'المدخل'};
+    var UNITS={'الأقسام':'القسم','الفصول':'الفصل','الأبواب':'الباب','الحكايات':'حكاية','المقامات':'مقامة','السنوات':'السنة','التراجم':'الترجمة','المداخل':'المدخل','المقالات':'المقالة'};
     var unit=UNITS[(b.read&&b.read.label)||'']||'الباب';
     var list=ix.chapters, meta=null, i;
     for(i=0;i<list.length;i++) if(list[i].n===n) meta=list[i];
