@@ -26,7 +26,7 @@
 
     <nav aria-label="أقسام الموقع">
       <a href="#books">الكتب</a>
-      <a href="#books" data-soon="summaries">الملخصات</a>
+      <a href="#/summaries">الملخصات</a>
       <a href="#soon">الدورات</a>
       <a href="#soon">الصوتيات</a>
     </nav>
@@ -106,6 +106,19 @@
     </div>
   </section>
 
+  <section class="books" id="guides">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">أدلة القراءة</div>
+          <h2>الملخصات</h2>
+        </div>
+        <p class="sec-note">دليل مطوّل يقول ما في الكتاب، وكيف بُني، وأين يتعثر القارئ ولماذا. ليس اختصاراً يقوم مقام الكتاب، بل خريطة تُمسك بها قبل أن تبدأ.</p>
+      </div>
+      <div class="sum-grid" id="sumGrid"></div>
+    </div>
+  </section>
+
   <section class="soon" id="soon">
     <div class="wrap">
       <div class="sec-head">
@@ -135,6 +148,24 @@
   <div class="wrap" id="detail-body"></div>
 </main>
 
+<main id="summaries" hidden>
+  <div class="wrap">
+    <a class="back" href="#/">→ الرئيسية</a>
+    <div class="sec-head" style="margin-top:24px">
+      <div>
+        <div class="sec-kicker">أدلة القراءة</div>
+        <h2>الملخصات</h2>
+      </div>
+      <p class="sec-note">كل دليل مكتوب بالعربية من نص الكتاب الأصلي ومن الدراسات المعيارية، ويقول في آخره ما لا يغطيه. يُقرأ في نحو نصف ساعة، ويُعاد إليه أثناء القراءة.</p>
+    </div>
+    <div class="sum-grid" id="sumGrid2"></div>
+  </div>
+</main>
+
+<main id="summary" hidden>
+  <div class="wrap" id="summary-body"></div>
+</main>
+
 <main id="reader" hidden>
   <div class="wrap" id="reader-body"></div>
 </main>
@@ -149,7 +180,7 @@
       <div>
         <div class="fh">الأقسام</div>
         <a href="#books">الكتب</a>
-        <a href="#books" data-soon="summaries">الملخصات</a>
+        <a href="#/summaries">الملخصات</a>
         <a href="#soon">الدورات</a>
         <a href="#soon">الصوتيات</a>
       </div>
@@ -189,7 +220,14 @@
       q=document.getElementById('q'), clearBtn=document.getElementById('clear'),
       home=document.getElementById('home'), detail=document.getElementById('detail'),
       detailBody=document.getElementById('detail-body'), dlg=document.getElementById('dlg'),
-      reader=document.getElementById('reader'), readerBody=document.getElementById('reader-body');
+      reader=document.getElementById('reader'), readerBody=document.getElementById('reader-body'),
+      sums=document.getElementById('summaries'), summary=document.getElementById('summary'),
+      sumGrid=document.getElementById('sumGrid'), sumGrid2=document.getElementById('sumGrid2'),
+      summaryBody=document.getElementById('summary-body');
+
+  function show(which){
+    [home,detail,reader,sums,summary].forEach(function(el){ if(el) el.hidden=(el!==which); });
+  }
 
   function norm(s){
     return (s||'').toString()
@@ -201,7 +239,7 @@
   var SOON={
     account:{t:'الحساب غير مفتوح بعد', b:'لا يوجد تسجيل الآن، ولا نطلب منك بريداً مقابل شيء غير جاهز. سيفتح الحساب مع الاشتراك، ويحفظ ما تقرأه ويعيدك إلى آخر صفحة.'},
     trial:{t:'الاشتراك التجريبي لم يُفتح بعد', b:'سبعة أيام مجاناً لكل من يسجل، ثم اشتراك شهري. لن يُطلب منك دفع شيء قبل أن تُفتح الكتب كاملة، ولن يوجد خصم تلقائي من دون موافقتك.'},
-    summaries:{t:'الملخصات قيد الكتابة', b:'مع كل كتاب ملخص قصير يقول لك ما فيه قبل أن تبدأ. الدفعة الأولى تُنشر مع النصوص الكاملة، لا قبلها.'},
+    summaries:{t:'ملخصات الكتب قيد الكتابة', b:'مع كل كتاب ملخص قصير يقول لك ما فيه قبل أن تبدأ. وأول دليل قارئ منشور الآن في قسم الملخصات، والباقي يُكتب كتاباً كتاباً.'},
     courses:{t:'الدورات قيد الإعداد', b:'دورات قصيرة بالعربية تُبنى بالذكاء الاصطناعي وتُراجع قبل النشر. تُفتح بعد أن تكتمل المكتبة، وستكون داخل الاشتراك نفسه.'},
     audio:{t:'الكتب الصوتية لاحقاً', b:'تسجيل الصوت هو أغلى ما في المنصة. نبدأ بالنص والملخص، ثم يأتي الصوت بعد أن تثبت المكتبة نفسها.'},
     contact:{t:'البريد لم يُفتح بعد', b:'لا يوجد عنوان تواصل منشور حتى الآن. سيُضاف عند الإطلاق، مع صفحة واحدة تجمع الشروط والخصوصية وطريقة الاتصال.'},
@@ -429,7 +467,7 @@
   function openReader(id, n){
     var b=bookById(id);
     if(!b || !b.read){ location.hash='#/book/'+id; return; }
-    home.hidden=true; detail.hidden=true; reader.hidden=false;
+    show(reader);
     if(RD.idx && RD.id===id){ loadChapter(n||1); return; }
     RD={id:id, idx:null, parts:{}};
     readerBody.innerHTML='<a class="back" href="#/book/'+id+'">→ العودة إلى صفحة الكتاب</a><p class="reader-load">جارٍ تحميل النص…</p>';
@@ -527,17 +565,107 @@
     window.scrollTo(0,0);
   }
 
+  /* ---------- summaries: reader's guides ---------- */
+  var SUM=null, SM={id:null, data:null};
+
+  function sumCards(){
+    if(!SUM || !SUM.summaries) return '';
+    return SUM.summaries.map(function(s){
+      return '<a class="sum-card" href="#/summary/'+s.id+'">'+
+        '<span class="sc-main">'+
+          '<span class="sc-kick">'+s.kind+'</span>'+
+          '<h3>'+s.title+'</h3>'+
+          '<span class="sc-by">'+s.author+' · '+s.de+' · '+s.year+'</span>'+
+          '<span class="sc-blurb">'+s.blurb+'</span>'+
+        '</span>'+
+        '<span class="sc-side">'+
+          '<span>'+arNum(s.sections)+' قسماً</span>'+
+          '<span>'+arNum(s.words)+' كلمة</span>'+
+          '<span>نحو '+arNum(s.minutes)+' دقيقة</span>'+
+          '<span class="sc-go">اقرأ الدليل →</span>'+
+        '</span>'+
+      '</a>';
+    }).join('');
+  }
+  function renderSumGrids(){
+    var html=sumCards();
+    if(sumGrid) sumGrid.innerHTML=html;
+    if(sumGrid2) sumGrid2.innerHTML=html;
+  }
+
+  function blockHTML(b){
+    if(b.t==='h2') return '<h2 id="'+b.id+'">'+b.text+'</h2>';
+    if(b.t==='h3') return '<h3>'+b.text+'</h3>';
+    if(b.t==='p') return '<p>'+b.text+'</p>';
+    if(b.t==='ul') return '<ul>'+b.items.map(function(i){ return '<li>'+i+'</li>'; }).join('')+'</ul>';
+    if(b.t==='ol') return '<ol>'+b.items.map(function(i){ return '<li>'+i+'</li>'; }).join('')+'</ol>';
+    if(b.t==='quote') return '<blockquote class="kq"><p class="kq-de" lang="de" dir="ltr">'+b.de+'</p><p class="kq-ar">'+b.ar+'</p></blockquote>';
+    if(b.t==='note') return '<div class="gnote"><div class="gnote-h">'+b.title+'</div><p>'+b.text+'</p></div>';
+    if(b.t==='terms') return '<div class="terms">'+b.rows.map(function(r){
+      return '<div class="term"><div><span class="t-ar">'+r[0]+'</span><span class="t-de">'+r[1]+'</span></div><p class="t-gl">'+r[2]+'</p></div>';
+    }).join('')+'</div>';
+    return '';
+  }
+
+  function buildSummary(){
+    var d=SM.data, toc='';
+    d.blocks.forEach(function(b){
+      if(b.t==='h2') toc+='<li><a href="#/summary/'+d.id+'" data-scroll="'+b.id+'">'+b.text+'</a></li>';
+    });
+    summaryBody.innerHTML=
+      '<a class="back" href="#/summaries">→ العودة إلى الملخصات</a>'+
+      '<div class="sum-head">'+
+        '<div class="sec-kicker">'+d.subtitle+'</div>'+
+        '<h1>'+d.title+'</h1>'+
+        '<p class="byline">'+d.author+' · '+d.de+' · '+d.year+'</p>'+
+        '<p class="blurb">'+d.blurb+'</p>'+
+        '<dl class="facts">'+
+          '<div><dt>الكتاب</dt><dd>'+d.de+'</dd></div>'+
+          '<div><dt>الطبعات</dt><dd>'+d.year+'</dd></div>'+
+          '<div><dt>أقسام الدليل</dt><dd>'+arNum(d.sections)+' قسماً</dd></div>'+
+          '<div><dt>الطول</dt><dd>'+arNum(d.words)+' كلمة، نحو '+arNum(d.minutes)+' دقيقة</dd></div>'+
+        '</dl>'+
+      '</div>'+
+      '<div class="toc-mob"><div class="toc-h">الفهرس</div><ol>'+toc+'</ol></div>'+
+      '<div class="reader-grid">'+
+        '<nav class="toc" aria-label="فهرس الدليل"><div class="toc-h">الفهرس</div><ol>'+toc+'</ol></nav>'+
+        '<div class="reader-main"><article class="prose guide">'+d.blocks.map(blockHTML).join('')+'</article></div>'+
+      '</div>';
+    document.title=d.title+' — دليل قارئ — مكتبة العقل';
+    window.scrollTo(0,0);
+  }
+
+  function renderSummary(id){
+    if(SM.id===id && SM.data){ buildSummary(); return; }
+    summaryBody.innerHTML='<a class="back" href="#/summaries">→ العودة إلى الملخصات</a><p class="reader-load">جارٍ تحميل الدليل…</p>';
+    fetch('guide-'+id+'.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+      SM={id:id, data:d}; buildSummary();
+    }).catch(function(){
+      summaryBody.innerHTML='<a class="back" href="#/summaries">→ العودة إلى الملخصات</a><p class="loadfail">لم يُقرأ الدليل. تحقق من الاتصال ثم أعد تحميل الصفحة.</p>';
+    });
+  }
+
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('[data-scroll]');
+    if(!a) return;
+    e.preventDefault();
+    var el=document.getElementById(a.getAttribute('data-scroll'));
+    if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
   function route(){
     var h=location.hash||'';
     var m=h.match(/^#\/book\/([a-z0-9-]+)/i);
     var r=h.match(/^#\/read\/([a-z0-9-]+)(?:\/(\d+))?/i);
+    var g=h.match(/^#\/summary\/([a-z0-9-]+)/i);
     if(r){ openReader(r[1], r[2]?parseInt(r[2],10):1); return; }
-    reader.hidden=true;
+    if(g){ show(summary); renderSummary(g[1]); return; }
+    if(/^#\/summaries/i.test(h)){ show(sums); window.scrollTo(0,0); return; }
     if(m){
       renderDetail(m[1]);
-      home.hidden=true; detail.hidden=false; window.scrollTo(0,0);
+      show(detail); window.scrollTo(0,0);
     } else {
-      home.hidden=false; detail.hidden=true;
+      show(home);
     }
   }
   window.addEventListener('hashchange',route);
@@ -548,6 +676,11 @@
     fail.hidden=false;
     document.getElementById('empty').hidden=true;
   });
+
+  fetch('summaries.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(s){
+    SUM=s; renderSumGrids();
+    if(/^#\/summar/i.test(location.hash||'')) route();
+  }).catch(function(){});
 
   // direct link to a dialog, used for review renders: ?dlg=trial
   var p=new URLSearchParams(location.search);

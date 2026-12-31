@@ -327,3 +327,67 @@ dialog::backdrop{background:rgba(22,36,29,.45); backdrop-filter:blur(2px)}
 /* grouped chapter list */
 .toc-g{margin:12px 0 3px; padding:0 9px; font-size:11.5px; font-weight:600; color:var(--gold); letter-spacing:.02em; list-style:none}
 .toc-g:first-child{margin-top:2px}
+
+/* ---------- summaries: reader's guides ---------- */
+#summaries{padding:30px 0 70px}
+#summary{padding:26px 0 70px}
+.sum-grid{display:grid; gap:14px}
+.sum-card{
+  display:grid; grid-template-columns:1fr 190px; gap:26px; align-items:center;
+  text-decoration:none; background:var(--paper-2); border:1px solid var(--line);
+  border-radius:16px; padding:22px 24px; box-shadow:var(--shadow); transition:.15s;
+}
+.sum-card:hover{transform:translateY(-2px); border-color:rgba(14,74,56,.28)}
+.sum-card .sc-main{display:block; min-width:0}
+.sum-card .sc-kick{display:block; font-size:11.5px; font-weight:600; color:var(--gold); letter-spacing:.04em}
+.sum-card h3{font-family:var(--display); font-size:clamp(21px,2.6vw,26px); margin:6px 0 2px; color:var(--ink)}
+.sum-card .sc-by{display:block; font-size:12.5px; color:var(--ink-faint); margin-bottom:10px}
+.sum-card .sc-blurb{display:block; font-size:14px; color:var(--ink-soft); line-height:1.8; max-width:64ch}
+.sum-card .sc-side{
+  display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:var(--ink-faint);
+  border-inline-start:1px solid var(--line-soft); padding-inline-start:22px;
+}
+.sum-card .sc-go{color:var(--green); font-weight:600; margin-top:6px}
+
+.sum-head{margin:22px 0 24px; max-width:72ch}
+.sum-head h1{font-size:clamp(30px,4.4vw,44px); margin:4px 0 6px}
+.sum-head .byline{font-size:14.5px; color:var(--ink-soft); margin-bottom:14px}
+.sum-head .blurb{font-size:16px; color:var(--ink-soft); line-height:1.85; max-width:64ch}
+.sum-head .facts{margin-top:20px}
+
+.guide h2{font-size:clamp(22px,2.9vw,28px); line-height:1.45; margin:38px 0 12px; scroll-margin-top:100px}
+.guide h2:first-child{margin-top:0}
+.guide h3{font-family:var(--display); font-size:clamp(19px,2.3vw,22px); color:var(--green); margin:26px 0 8px}
+.guide a{color:var(--green); text-decoration:underline; text-underline-offset:3px}
+.guide ul,.guide ol{margin:0 0 20px; padding-inline-start:24px}
+.guide li{font-family:var(--display); font-size:clamp(17px,2.2vw,19.5px); line-height:1.95; margin-bottom:9px; color:var(--ink)}
+.guide li::marker{color:var(--gold-2)}
+.guide .kq{margin:0 0 22px; padding:16px 18px; background:rgba(14,74,56,.045); border-inline-start:3px solid var(--gold-2); border-radius:0 12px 12px 0}
+.guide .kq .kq-de{font-family:Georgia,"Times New Roman",serif; font-size:15px; line-height:1.75; color:var(--ink-soft); direction:ltr; text-align:left; margin:0 0 10px; font-style:italic}
+.guide .kq .kq-ar{font-family:var(--display); font-size:clamp(17px,2.2vw,19.5px); line-height:1.9; margin:0; text-align:start}
+.guide .gnote{margin:0 0 22px; padding:15px 18px; border:1px dashed rgba(168,121,47,.5); border-radius:12px; background:rgba(201,165,94,.07)}
+.guide .gnote-h{font-family:var(--display); font-size:16px; font-weight:700; color:var(--gold); margin-bottom:6px}
+.guide .gnote p{font-family:var(--sans); font-size:14px; line-height:1.85; color:var(--ink-soft); margin:0; text-align:start}
+.guide .terms{margin:4px 0 24px; border:1px solid var(--line); border-radius:14px; overflow:hidden; background:var(--paper-2)}
+.guide .term{display:grid; grid-template-columns:200px 1fr; gap:16px; padding:13px 16px; border-top:1px solid var(--line-soft)}
+.guide .term:first-child{border-top:0}
+.guide .term .t-ar{display:block; font-family:var(--display); font-size:18px; font-weight:700; line-height:1.4}
+.guide .term .t-de{display:block; font-family:Georgia,serif; font-size:12px; color:var(--gold); direction:ltr; text-align:right; margin-top:2px}
+.guide .term .t-gl{font-family:var(--sans); font-size:13.5px; line-height:1.8; color:var(--ink-soft); margin:0; text-align:start}
+
+/* compact index above the guide on small screens */
+.toc-mob{display:none}
+@media (max-width:900px){
+  .toc-mob{display:block; background:var(--paper-2); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:18px; max-height:220px; overflow:auto}
+  .toc-mob .toc-h{font-family:var(--display); font-size:17px; font-weight:700; margin-bottom:6px; padding-inline-start:9px}
+  .toc-mob ol{list-style:none; margin:0; padding:0}
+  .toc-mob a{display:block; text-decoration:none; font-size:13.5px; line-height:1.5; color:var(--ink-soft); padding:7px 9px; border-radius:8px}
+  .toc-mob a:active{background:rgba(14,74,56,.08); color:var(--green)}
+}
+@media (max-width:700px){
+  .guide .term{grid-template-columns:1fr; gap:5px}
+  .sum-card{grid-template-columns:1fr; gap:14px; padding:18px}
+  .sum-card .sc-side{flex-direction:row; flex-wrap:wrap; gap:6px 14px; border-inline-start:0; padding-inline-start:0; border-top:1px solid var(--line-soft); padding-top:12px}
+  .sum-head{margin-top:16px}
+  .guide h2{margin-top:30px}
+}
