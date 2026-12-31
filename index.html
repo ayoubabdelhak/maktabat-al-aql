@@ -442,6 +442,12 @@
     var src=rd.source||'https://ar.wikisource.org/wiki/';
     var name=(b&&b.title)||'';
     if(rd.creditType==='own'){
+      if(rd.ownLines && rd.ownLines.length){
+        return '<div class="credit">'+
+          '<div class="credit-h">المصدر والرخصة</div>'+
+          rd.ownLines.map(function(p){ return '<p>'+p+'</p>'; }).join('')+
+        '</div>';
+      }
       var ed = rd.edition ? rd.edition : 'لم تُذكر بعد — تُضاف هنا عند تحديدها.';
       return '<div class="credit">'+
         '<div class="credit-h">المصدر والرخصة</div>'+
@@ -542,8 +548,10 @@
     var ch=null, partData=RD.parts[part];
     for(i=0;i<partData.chapters.length;i++) if(partData.chapters[i].n===meta.n) ch=partData.chapters[i];
     if(!ch) return;
-    var words=0; ch.paras.forEach(function(p){ words+=p.split(/\s+/).length; });
-    var body=ch.paras.map(function(p){ return '<p>'+p+'</p>'; }).join('');
+    var words=0; ch.paras.forEach(function(p){ words+=(typeof p==='string'?p:p.note).split(/\s+/).length; });
+    var body=ch.paras.map(function(p){
+      return (typeof p==='string') ? '<p>'+p+'</p>' : '<div class="knote"><p>'+p.note+'</p></div>';
+    }).join('');
     document.getElementById('prose').innerHTML='<h1>'+ch.title+'</h1>'+
       '<p class="chap-meta">'+unit+' '+arNum(meta.n)+' من '+arNum(list.length)+(meta.group?' · '+meta.group:'')+' · نحو '+arNum(words)+' كلمة</p>'+body;
 
@@ -689,3 +697,4 @@
 </script>
 </body>
 </html>
+
