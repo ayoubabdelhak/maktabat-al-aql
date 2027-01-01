@@ -1342,6 +1342,120 @@
     "o": "c",
     "m": "scroll"
    }
+  },
+  {
+   "id": "sira-al-halabiyya-2",
+   "title": "السيرة الحلبية — الجزء الثاني",
+   "author": "علي بن برهان الدين الحلبي",
+   "died": "ت 1044هـ / 1635م",
+   "category": "sira",
+   "pages": 437,
+   "cover": "c6",
+   "blurb": "الجزء الثاني: من «باب استخفائه وأصحابه في دار الأرقم ابن أبي الأرقم رضي الله ت» إلى «باب تحويل القبلة — تابع 3».",
+   "read": {
+    "dir": "books/sira-al-halabiyya-2/",
+    "chapters": 56,
+    "source": "https://ar.wikisource.org/wiki/السيرة_الحلبية",
+    "label": "الفصول",
+    "cardLabel": "الجزء الثاني",
+    "detailNote": "الجزء الثاني كاملاً، فصلاً فصلاً، كما ورد في ويكي مصدر."
+   },
+   "cv": {
+    "g": "k2",
+    "o": "a"
+   }
+  },
+  {
+   "id": "sira-al-halabiyya-3",
+   "title": "السيرة الحلبية — الجزء الثالث",
+   "author": "علي بن برهان الدين الحلبي",
+   "died": "ت 1044هـ / 1635م",
+   "category": "sira",
+   "pages": 469,
+   "cover": "c10",
+   "blurb": "الجزء الثالث: من «باب غزوة بدر الكبرى» إلى «فتح مكة شرفها الله تعالى — تابع 6».",
+   "read": {
+    "dir": "books/sira-al-halabiyya-3/",
+    "chapters": 64,
+    "source": "https://ar.wikisource.org/wiki/السيرة_الحلبية",
+    "label": "الفصول",
+    "cardLabel": "الجزء الثالث",
+    "detailNote": "الجزء الثالث كاملاً، فصلاً فصلاً، كما ورد في ويكي مصدر."
+   },
+   "cv": {
+    "g": "k5",
+    "o": "b",
+    "m": "tree"
+   }
+  },
+  {
+   "id": "sira-al-halabiyya-4",
+   "title": "السيرة الحلبية — الجزء الرابع",
+   "author": "علي بن برهان الدين الحلبي",
+   "died": "ت 1044هـ / 1635م",
+   "category": "sira",
+   "pages": 414,
+   "cover": "c14",
+   "blurb": "الجزء الرابع: من «غزوة حنين» إلى «باب بيان ما وقع من الحوادث من عام ولادته إلى زمان وفاته على ».",
+   "read": {
+    "dir": "books/sira-al-halabiyya-4/",
+    "chapters": 119,
+    "source": "https://ar.wikisource.org/wiki/السيرة_الحلبية",
+    "label": "الفصول",
+    "cardLabel": "الجزء الرابع",
+    "detailNote": "الجزء الرابع كاملاً، فصلاً فصلاً، كما ورد في ويكي مصدر."
+   },
+   "cv": {
+    "g": "k3",
+    "o": "c",
+    "m": "spiral"
+   }
+  },
+  {
+   "id": "mujam-al-buldan-2",
+   "title": "معجم البلدان — الجزء الثاني",
+   "author": "ياقوت الحموي",
+   "died": "ت 626هـ / 1229م",
+   "category": "buldan",
+   "pages": 396,
+   "cover": "c7",
+   "blurb": "الجزء الثاني: من «باب الباء مع الهمزة وما يليهما» إلى «باب التاء والياء وما يليهما — تابع 2».",
+   "read": {
+    "dir": "books/mujam-al-buldan-2/",
+    "chapters": 90,
+    "source": "https://ar.wikisource.org/wiki/معجم_البلدان",
+    "label": "الفصول",
+    "cardLabel": "الجزء الثاني",
+    "detailNote": "الجزء الثاني كاملاً، فصلاً فصلاً، كما ورد في ويكي مصدر."
+   },
+   "cv": {
+    "g": "k4",
+    "o": "b",
+    "m": "scroll"
+   }
+  },
+  {
+   "id": "mujam-al-buldan-3",
+   "title": "معجم البلدان — الجزء الثالث",
+   "author": "ياقوت الحموي",
+   "died": "ت 626هـ / 1229م",
+   "category": "buldan",
+   "pages": 260,
+   "cover": "c11",
+   "blurb": "الجزء الثالث: من «باب الثاء والألف وما يليهما» إلى «باب الحاء واللام وما يليهما».",
+   "read": {
+    "dir": "books/mujam-al-buldan-3/",
+    "chapters": 80,
+    "source": "https://ar.wikisource.org/wiki/معجم_البلدان",
+    "label": "الفصول",
+    "cardLabel": "الجزء الثالث",
+    "detailNote": "الجزء الثالث كاملاً، فصلاً فصلاً، كما ورد في ويكي مصدر."
+   },
+   "cv": {
+    "g": "k6",
+    "o": "c",
+    "m": "tower"
+   }
   }
  ]
 }
