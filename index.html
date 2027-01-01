@@ -6,6 +6,13 @@
 <title>مكتبة العقل — كتب عربية تُقرأ كاملة على الهاتف</title>
 <meta name="description" content="مكتبة رقمية للكتب العربية: قراءة كاملة على الهاتف والحاسوب، بلا تسجيل وبلا إعلانات، ومع كل كتاب ملخص قصير.">
 <meta name="theme-color" content="#F7F1E4">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="application-name" content="مكتبة العقل">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="مكتبة العقل">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230E4A38'/%3E%3Cpath d='M16 8.2c-2.9-1.4-5.8-1.4-8.2.3v14.4c2.4-1.7 5.3-1.7 8.2-.3z' fill='%23E8D9B5'/%3E%3Cpath d='M16 8.2c2.9-1.4 5.8-1.4 8.2.3v14.4c-2.4-1.7-5.3-1.7-8.2-.3z' fill='%23C9A55E'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -96,7 +103,7 @@
           <div class="sec-kicker">تصفح حسب الموضوع</div>
           <h2>الكتب</h2>
         </div>
-        <p class="sec-note">كل كتاب هنا يُقرأ كاملاً في المتصفح، إلا مدخلين تعريفيين لم يُضاف نصّهما بعد. وبعض الكتب جزءٌ واحد من كتاب أكبر.</p>
+        <p class="sec-note">الكتب هنا كاملة ومقروءة، باستثناء مدخلين تعريفيين لم يُضاف نصّهما بعد.</p>
       </div>
 
       <div class="chips" id="chips" role="group" aria-label="تصفية حسب الموضوع"></div>
@@ -693,6 +700,90 @@
   // direct link to a dialog, used for review renders: ?dlg=trial
   var p=new URLSearchParams(location.search);
   if(p.get('dlg')) setTimeout(function(){ openSoon(p.get('dlg')); },300);
+})();
+</script>
+
+<script>
+/* تطبيق الهاتف: تسجيل العامل الذي يعمل بلا اتصال، وتنبيه تثبيت صغير */
+(function(){
+  if('serviceWorker' in navigator){
+    window.addEventListener('load',function(){
+      navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(function(){});
+    });
+  }
+
+  var KEY='mta-install-dismissed';
+  function wasDismissed(){ try{ return localStorage.getItem(KEY)==='1'; }catch(e){ return false; } }
+  function remember(){ try{ localStorage.setItem(KEY,'1'); }catch(e){} }
+  function isStandalone(){
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
+  }
+  if(isStandalone() || wasDismissed()) return;
+
+  var deferred=null, box=null, closed=false, waiting=false;
+
+  function inReader(){ return /^#\/read\//.test(location.hash||''); }
+
+  function remove(){
+    if(!box) return;
+    box.classList.remove('on');
+    var el=box; box=null;
+    setTimeout(function(){ if(el && el.parentNode) el.parentNode.removeChild(el); },280);
+  }
+
+  function show(kind){
+    if(box || closed) return;
+    box=document.createElement('div');
+    box.className='install-hint';
+    box.setAttribute('role','dialog');
+    box.setAttribute('aria-label','تثبيت مكتبة العقل على الهاتف');
+    box.innerHTML=
+      '<div class="ih-txt">'+
+        '<div class="ih-t">مكتبة العقل على هاتفك</div>'+
+        '<p class="ih-p">'+(kind==='ios'
+          ? 'من زر المشاركة في سفاري اختَر «إضافة إلى الشاشة الرئيسية»، وتفتح المكتبة كتطبيق.'
+          : 'ثبّتها كتطبيق: تفتح من الشاشة الرئيسية، وتقرأ ما حمّلته من كتب بلا إنترنت.')+'</p>'+
+      '</div>'+
+      (kind==='ios' ? '' : '<button class="btn btn-primary btn-sm ih-go" type="button">تثبيت</button>')+
+      '<button class="ih-x" type="button" aria-label="إغلاق التنبيه">×</button>';
+    document.body.appendChild(box);
+    requestAnimationFrame(function(){ if(box) box.classList.add('on'); });
+
+    box.querySelector('.ih-x').addEventListener('click',function(){ closed=true; remember(); remove(); });
+
+    var go=box.querySelector('.ih-go');
+    if(go) go.addEventListener('click',function(){
+      if(!deferred) return;
+      var p=deferred; deferred=null;
+      closed=true; remember();
+      p.prompt();
+      if(p.userChoice && p.userChoice.then) p.userChoice.then(remove, remove); else remove();
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt',function(e){
+    e.preventDefault();
+    deferred=e;
+    /* لا نغطّي نص الكتاب أثناء القراءة: يظهر التنبيه عند الخروج من القارئ */
+    if(inReader()) waiting=true; else show('chrome');
+  });
+
+  window.addEventListener('hashchange',function(){
+    if(waiting && deferred && !inReader()){ waiting=false; show('chrome'); }
+  });
+
+  window.addEventListener('appinstalled',function(){ closed=true; remember(); deferred=null; remove(); });
+
+  /* سفاري على الآيفون لا يرسل beforeinstallprompt: تنبيه واحد يشرح زر المشاركة */
+  var ua=navigator.userAgent||'';
+  var isIOS=/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  var inApp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|Twitter|Snapchat|TikTok/i.test(ua);
+  var isSafari=/Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome|Android/i.test(ua);
+  if(isIOS && isSafari && !inApp){
+    setTimeout(function(){
+      if(inReader()) waiting=true; else show('ios');
+    },4000);
+  }
 })();
 </script>
 </body>

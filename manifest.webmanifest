@@ -1,0 +1,34 @@
+{
+  "id": "/maktabat-al-aql/",
+  "name": "مكتبة العقل — كتب عربية تُقرأ كاملة",
+  "short_name": "مكتبة العقل",
+  "description": "مكتبة رقمية للكتب العربية: قراءة كاملة على الهاتف والحاسوب، بلا تسجيل وبلا إعلانات، ومع كل كتاب ملخص قصير.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F7F1E4",
+  "theme_color": "#F7F1E4",
+  "categories": ["books", "education"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
