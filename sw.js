@@ -13,7 +13,7 @@
      ويُحدَّث عند الزيارة التالية).
 */
 
-const CACHE_VERSION = '2027-01-01.1';
+const CACHE_VERSION = '2027-01-01.2';
 const PREFIX = 'mta-';
 const SHELL_CACHE = PREFIX + 'shell-' + CACHE_VERSION;
 const DATA_CACHE = PREFIX + 'data-' + CACHE_VERSION;

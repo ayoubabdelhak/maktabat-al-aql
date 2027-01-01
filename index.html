@@ -720,7 +720,7 @@
   }
   if(isStandalone() || wasDismissed()) return;
 
-  var deferred=null, box=null, closed=false, waiting=false;
+  var deferred=null, box=null, closed=false, waiting=false, shownKind=null;
 
   function inReader(){ return /^#\/read\//.test(location.hash||''); }
 
@@ -733,6 +733,7 @@
 
   function show(kind){
     if(box || closed) return;
+    shownKind=kind;
     box=document.createElement('div');
     box.className='install-hint';
     box.setAttribute('role','dialog');
@@ -769,7 +770,12 @@
   });
 
   window.addEventListener('hashchange',function(){
-    if(waiting && deferred && !inReader()){ waiting=false; show('chrome'); }
+    if(inReader()){
+      /* داخل القارئ: يُرفع التنبيه عن النص ويعود عند الخروج */
+      if(box){ waiting=true; remove(); }
+      return;
+    }
+    if(waiting && !box && !closed){ waiting=false; show(shownKind||'chrome'); }
   });
 
   window.addEventListener('appinstalled',function(){ closed=true; remember(); deferred=null; remove(); });
@@ -781,7 +787,7 @@
   var isSafari=/Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Chrome|Android/i.test(ua);
   if(isIOS && isSafari && !inApp){
     setTimeout(function(){
-      if(inReader()) waiting=true; else show('ios');
+      if(inReader()){ waiting=true; shownKind='ios'; } else show('ios');
     },4000);
   }
 })();
