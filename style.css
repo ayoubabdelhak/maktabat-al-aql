@@ -5,6 +5,9 @@
   --green:#0E4A38; --green-2:#12654B; --green-3:#0A3A2C;
   --gold:#A8792F; --gold-2:#C9A55E; --gold-3:#E8D9B5;
   --shadow:0 1px 2px rgba(22,36,29,.05), 0 12px 28px -18px rgba(22,36,29,.35);
+  --header-bg:rgba(247,241,228,.9);
+  /* إعدادات القراءة: يضبطها القارئ من لوحة الإعدادات */
+  --rd-scale:1; --rd-lh-mul:1;
   --display:"Amiri",Georgia,serif;
   --sans:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -32,7 +35,7 @@ button{font:inherit; color:inherit}
 /* ---------- header ---------- */
 header{
   position:sticky; top:0; z-index:50;
-  background:rgba(247,241,228,.9);
+  background:var(--header-bg);
   -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
   border-bottom:1px solid var(--line);
 }
@@ -289,7 +292,7 @@ dialog::backdrop{background:rgba(22,36,29,.45); backdrop-filter:blur(2px)}
 .prose{background:var(--paper-2); border:1px solid var(--line); border-radius:16px; padding:clamp(20px,4vw,46px); box-shadow:var(--shadow)}
 .prose h1{font-size:clamp(23px,3.2vw,33px); line-height:1.5; margin-bottom:10px}
 .chap-meta{font-size:12.5px; color:var(--ink-faint); margin:0 0 24px; padding-bottom:16px; border-bottom:1px solid var(--line-soft)}
-.prose p{font-family:var(--display); font-size:clamp(18px,2.4vw,21px); line-height:2.05; color:var(--ink); margin:0 0 18px; text-align:justify}
+.prose p{font-family:var(--display); font-size:calc(clamp(18px,2.4vw,21px) * var(--rd-scale,1)); line-height:calc(2.05 * var(--rd-lh-mul,1)); color:var(--ink); margin:0 0 18px; text-align:justify}
 .prose p:last-child{margin-bottom:0}
 .prose sup{font-size:.62em; line-height:0; vertical-align:super; color:var(--gold); margin-inline-start:3px; font-family:var(--sans); font-weight:600}
 .de{display:block; direction:ltr; text-align:left; margin-top:6px}
@@ -323,7 +326,7 @@ dialog::backdrop{background:rgba(22,36,29,.45); backdrop-filter:blur(2px)}
   .chap-pick{display:flex}
   #reader{padding:18px 0 56px}
   .prose{padding:18px 16px; border-radius:14px}
-  .prose p{line-height:1.95; text-align:start}
+  .prose p{line-height:calc(1.95 * var(--rd-lh-mul,1)); text-align:start}
   .chap-nav{grid-template-columns:1fr; gap:10px}
   .chap-btn.next{text-align:start; align-items:flex-start}
   .credit{padding:15px 16px}
@@ -429,3 +432,127 @@ dialog::backdrop{background:rgba(22,36,29,.45); backdrop-filter:blur(2px)}
 @media (prefers-reduced-motion:reduce){
   .install-hint{ transition:none; transform:none }
 }
+
+/* ---------- متابعة القراءة ---------- */
+.resume{
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  margin:16px 0 0; padding:12px 14px;
+  background:var(--paper-2); border:1px solid var(--line);
+  border-inline-start:3px solid var(--gold-2);
+  border-radius:12px; box-shadow:var(--shadow);
+}
+.resume .rs-txt{flex:1 1 220px; min-width:0; display:flex; flex-direction:column; gap:3px}
+.resume .rs-k{font-size:11.5px; font-weight:600; color:var(--gold); letter-spacing:.04em}
+.resume .rs-t{font-family:var(--display); font-size:17px; font-weight:700; line-height:1.4}
+.resume .rs-x{
+  flex:0 0 auto; width:30px; height:30px; display:grid; place-items:center; cursor:pointer;
+  border:0; background:transparent; color:var(--ink-faint); font-size:19px; line-height:1; border-radius:8px;
+}
+.resume .rs-x:hover{background:var(--paper-3); color:var(--ink)}
+@media (max-width:900px){
+  /* زر إعدادات القراءة يصير دائرة صغيرة على الهاتف حتى لا يغطي النص */
+  .rd-fab{width:46px; height:46px; padding:0; border-radius:50%; justify-content:center}
+  .rd-fab .aa{font-size:16px}
+  .rd-fab .rd-fab-t{display:none}
+  #reader{padding-bottom:96px}
+}
+@media (max-width:560px){
+  .resume{gap:10px}
+  .resume .btn{flex:1 1 auto}
+  .resume .rs-x{order:-1; margin-inline-start:auto; width:26px; height:26px; font-size:17px}
+}
+
+/* ---------- إعدادات القراءة ---------- */
+.rd-tools{
+  position:fixed; z-index:70;
+  inset-inline-end:14px; bottom:calc(14px + env(safe-area-inset-bottom,0px));
+}
+.rd-fab{
+  display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+  background:var(--green); color:#F7F1E4; border:0; border-radius:999px;
+  padding:10px 15px; font-family:var(--sans); font-size:13px; font-weight:600;
+  box-shadow:0 14px 28px -14px rgba(14,74,56,.85), 0 2px 6px rgba(22,36,29,.14);
+}
+.rd-fab .aa{font-family:var(--display); font-size:17px; line-height:1; font-weight:700}
+.rd-fab:focus-visible{outline:2px solid var(--gold-2); outline-offset:3px}
+.rd-panel{
+  position:absolute; inset-inline-end:0; bottom:calc(100% + 10px);
+  width:min(312px,calc(100vw - 28px));
+  padding:14px 15px 12px;
+  background:var(--paper-2); border:1px solid var(--line); border-radius:16px;
+  box-shadow:0 24px 48px -24px rgba(22,36,29,.55), 0 2px 8px rgba(22,36,29,.08);
+}
+.rd-h{font-family:var(--display); font-size:16px; font-weight:700; margin-bottom:6px}
+.rd-row{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0; border-top:1px solid var(--line-soft)}
+.rd-row:first-of-type{border-top:0}
+.rd-k{font-size:13px; color:var(--ink-soft)}
+.seg{display:flex; gap:2px; padding:2px; border:1px solid var(--line); border-radius:10px; background:var(--paper-3)}
+.seg button{
+  border:0; background:transparent; cursor:pointer; font-family:var(--sans);
+  font-size:12px; font-weight:600; color:var(--ink-soft);
+  padding:5px 8px; border-radius:8px; white-space:nowrap;
+}
+.seg button[aria-pressed="true"]{background:var(--paper-2); color:var(--green); box-shadow:0 1px 2px rgba(22,36,29,.16)}
+.sw{position:relative; flex:0 0 auto; width:44px; height:26px; padding:0; cursor:pointer;
+  border:1px solid var(--line); border-radius:999px; background:var(--paper-3)}
+.sw::after{content:""; position:absolute; top:2px; inset-inline-start:2px; width:20px; height:20px;
+  border-radius:50%; background:var(--paper-2); box-shadow:0 1px 3px rgba(22,36,29,.3)}
+.sw[aria-checked="true"]{background:var(--green); border-color:var(--green)}
+.sw[aria-checked="true"]::after{inset-inline-start:auto; inset-inline-end:2px; background:#F7F1E4}
+.rd-note{margin:8px 0 0; padding-top:9px; border-top:1px solid var(--line-soft);
+  font-size:11.5px; color:var(--ink-faint); line-height:1.6}
+
+/* ---------- تحميل الكتاب للقراءة بلا إنترنت ---------- */
+.dl-row{
+  display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  margin-top:16px; padding:12px 14px;
+  background:var(--paper-2); border:1px solid var(--line); border-radius:12px;
+}
+.dl-txt{flex:1 1 190px; min-width:0}
+.dl-t{display:block; font-family:var(--display); font-size:16px; font-weight:700}
+.dl-s{display:block; font-size:12.5px; color:var(--ink-faint); margin-top:2px; line-height:1.6}
+.dl-s.is-on{color:var(--green); font-weight:600}
+.dl-bar{height:3px; margin-top:8px; border-radius:2px; background:var(--paper-3); overflow:hidden}
+.dl-bar span{display:block; height:100%; width:0; background:var(--gold-2); transition:width .25s ease}
+.dl-row .btn{flex:0 0 auto}
+.rd-dl{margin-inline-start:auto}
+
+/* ---------- الوضع الليلي ---------- */
+html[data-theme="night"]{
+  --paper:#14160F; --paper-2:#1C1F18; --paper-3:#252A21;
+  --ink:#EAE4D3; --ink-soft:#BAB4A4; --ink-faint:#8D897B;
+  --line:#32382D; --line-soft:#272C24;
+  --green:#8FCBAF; --green-2:#A9DBC3; --green-3:#0A3A2C;
+  --gold:#D5B273; --gold-2:#C9A55E; --gold-3:#6B5A34;
+  --header-bg:rgba(20,22,15,.92);
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 28px -18px rgba(0,0,0,.85);
+  color-scheme:dark;
+}
+html[data-theme="night"] body::before{
+  opacity:.3;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(201,165,94,.10), transparent 70%),
+    radial-gradient(700px 420px at 5% 0%, rgba(143,203,175,.07), transparent 65%);
+}
+html[data-theme="night"] .btn-primary,
+html[data-theme="night"] .rd-fab{background:#1E6B4F; color:#F4F0E3}
+html[data-theme="night"] .btn-primary:hover{background:#248060}
+html[data-theme="night"] .btn-ghost{color:#BFD9CB; border-color:rgba(143,203,175,.34)}
+html[data-theme="night"] .btn-ghost:hover{background:rgba(143,203,175,.10)}
+html[data-theme="night"] .chip[aria-pressed="true"]{background:#1E6B4F; border-color:#1E6B4F; color:#F4F0E3}
+html[data-theme="night"] .chip:hover{border-color:rgba(143,203,175,.42); color:#EAE4D3}
+html[data-theme="night"] .badge{color:#BFD9CB; background:rgba(143,203,175,.10); border-color:rgba(143,203,175,.22)}
+html[data-theme="night"] nav a:hover{background:rgba(143,203,175,.10); color:#CFE7DA}
+html[data-theme="night"] .toc a:hover,
+html[data-theme="night"] .toc a.is-on{background:rgba(143,203,175,.12); color:#CFE7DA}
+html[data-theme="night"] .toc-mob a:active{background:rgba(143,203,175,.12); color:#CFE7DA}
+html[data-theme="night"] .soon-box:hover{background:#20241C; border-color:var(--gold)}
+html[data-theme="night"] .guide .kq{background:rgba(143,203,175,.07)}
+html[data-theme="night"] .prose .knote{background:rgba(201,165,94,.10)}
+html[data-theme="night"] .credit{background:rgba(201,165,94,.06)}
+html[data-theme="night"] .cover{box-shadow:0 1px 2px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.5)}
+html[data-theme="night"] dialog::backdrop{background:rgba(0,0,0,.62)}
+html[data-theme="night"] .sw::after{background:#8E8A7C}
+html[data-theme="night"] .sw[aria-checked="true"]::after{background:#F4F0E3}
+html[data-theme="night"] .seg button[aria-pressed="true"]{background:#2A2F26; color:#CFE7DA}
+html[data-theme="night"] .install-hint{box-shadow:0 18px 40px -22px rgba(0,0,0,.85), 0 2px 6px rgba(0,0,0,.4)}

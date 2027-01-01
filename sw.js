@@ -11,12 +11,18 @@
      في الموقع يظهر في أول تحميل.
    - الأنماط والأيقونات والخطوط: الكاش أولاً مع تحديث في الخلفية (سريع،
      ويُحدَّث عند الزيارة التالية).
+   - تحميل كتاب كامل للقراءة بلا إنترنت: الصفحة ترسل رسالة إلى العامل
+     (book-download) فيجلب ملفات الكتاب ويضعها في كاش البيانات نفسه،
+     ويسجّل قائمتها في مدخل واحد (__downloaded/<id>). لهذا صار كاش
+     البيانات غير مرتبط برقم النسخة: التنزيلات تبقى بعد كل نشر، والشبكة
+     أولاً تُحدّثها عند أول اتصال.
 */
 
-const CACHE_VERSION = '2027-01-01.2';
+const CACHE_VERSION = '2027-01-02.1';
 const PREFIX = 'mta-';
 const SHELL_CACHE = PREFIX + 'shell-' + CACHE_VERSION;
-const DATA_CACHE = PREFIX + 'data-' + CACHE_VERSION;
+/* بلا رقم نسخة: كتب المستخدم المحمّلة تُحفظ هنا ولا تُمسح عند كل نشر */
+const DATA_CACHE = PREFIX + 'data';
 const ASSET_CACHE = PREFIX + 'asset-' + CACHE_VERSION;
 
 const SHELL = [
@@ -148,3 +154,150 @@ async function staleWhileRevalidate(req, cacheName, fallbackCacheName) {
   const res = await fresh;
   return res || new Response('', { status: 504, statusText: 'Offline' });
 }
+
+/* ------------------------------------------------------------------
+   كتاب كامل بلا إنترنت
+   ------------------------------------------------------------------ */
+
+function bookKey(id){
+  return new URL('__downloaded/' + id, self.registration.scope).toString();
+}
+
+async function bookStatus(id){
+  const cache = await caches.open(DATA_CACHE);
+  const man = await cache.match(bookKey(id));
+  if (!man) return { type: 'status', id: id, state: 'none', done: 0, total: 0 };
+  let info = null;
+  try { info = await man.json(); } catch (e) { info = null; }
+  const urls = (info && info.urls) || [];
+  if (!urls.length) return { type: 'status', id: id, state: 'none', done: 0, total: 0 };
+  let have = 0;
+  for (const u of urls) {
+    const r = await cache.match(u, { ignoreSearch: true });
+    if (r) have++;
+  }
+  return {
+    type: 'status', id: id,
+    state: have === urls.length ? 'downloaded' : 'partial',
+    done: have, total: urls.length, bytes: (info && info.bytes) || 0
+  };
+}
+
+async function bookDownload(msg, port){
+  const id = msg.id, urls = msg.urls || [], dir = msg.dir || '';
+  const mode = msg.mode || 'full';
+  const cache = await caches.open(DATA_CACHE);
+  const key = bookKey(id);
+  let prev = null;
+  const prevRes = await cache.match(key);
+  if (prevRes) { try { prev = await prevRes.json(); } catch (e) { prev = null; } }
+
+  /* تحقّق سريع عند فتح صفحة كتاب محمّل: إن كان index.json هو نفسه وكل
+     الملفات موجودة، لا يُعاد تحميل شيء. */
+  if (mode === 'check' && prev && (prev.urls || []).length === urls.length) {
+    try {
+      const fresh = await fetch(new Request(urls[0], { cache: 'no-store' }));
+      if (fresh && fresh.ok) {
+        const newText = await fresh.text();
+        const oldRes = await cache.match(urls[0], { ignoreSearch: true });
+        const oldText = oldRes ? await oldRes.text() : '';
+        if (newText === oldText) {
+          let have = 0;
+          for (const u of urls) {
+            const r = await cache.match(u, { ignoreSearch: true });
+            if (r) have++;
+          }
+          if (have === urls.length) {
+            port.postMessage({ type: 'done', state: 'downloaded', unchanged: true, done: have, total: urls.length, bytes: prev.bytes || 0 });
+            return;
+          }
+        }
+      }
+    } catch (e) { /* بلا اتصال: يُكمل التحميل العادي */ }
+  }
+
+  let done = 0, bytes = 0, failed = 0;
+  for (const u of urls) {
+    try {
+      const res = await fetch(new Request(u, { cache: 'no-store' }));
+      if (res && res.ok) {
+        const buf = await res.clone().arrayBuffer();
+        bytes += buf.byteLength;
+        await cache.put(u, new Response(buf, {
+          status: 200,
+          statusText: 'OK',
+          headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/json; charset=utf-8' }
+        }));
+      } else {
+        failed++;
+      }
+    } catch (e) { failed++; }
+    done++;
+    port.postMessage({ type: 'progress', done: done, total: urls.length });
+  }
+
+  /* ملفات بقيت من نسخة سابقة من الكتاب (أجزاء حُذفت أو أُعيد ترقيمها) */
+  if (dir) {
+    const keep = new Set(urls);
+    const keys = await cache.keys();
+    for (const req of keys) {
+      if (req.url.indexOf(dir) === 0 && !keep.has(req.url)) {
+        try { await cache.delete(req); } catch (e) {}
+      }
+    }
+  }
+
+  await cache.put(key, new Response(JSON.stringify({
+    id: id, dir: dir, urls: urls, bytes: bytes, failed: failed, savedAt: Date.now()
+  }), { headers: { 'Content-Type': 'application/json; charset=utf-8' } }));
+
+  port.postMessage({
+    type: 'done',
+    state: failed ? 'partial' : 'downloaded',
+    done: urls.length, total: urls.length, bytes: bytes, failed: failed
+  });
+}
+
+async function bookRemove(msg){
+  const id = msg.id;
+  const cache = await caches.open(DATA_CACHE);
+  const key = bookKey(id);
+  const man = await cache.match(key);
+  let info = null;
+  if (man) { try { info = await man.json(); } catch (e) { info = null; } }
+  if (info) {
+    for (const u of (info.urls || [])) {
+      try { await cache.delete(u); } catch (e) {}
+    }
+    if (info.dir) {
+      const keys = await cache.keys();
+      for (const req of keys) {
+        if (req.url.indexOf(info.dir) === 0) { try { await cache.delete(req); } catch (e) {} }
+      }
+    }
+  }
+  await cache.delete(key);
+  return { type: 'status', id: id, state: 'none', done: 0, total: 0 };
+}
+
+self.addEventListener('message', function (event) {
+  const msg = event.data || {};
+  const port = event.ports && event.ports[0];
+  if (!port) return;
+
+  if (msg.type === 'book-status') {
+    event.waitUntil(bookStatus(msg.id).then(function (r) { port.postMessage(r); })
+      .catch(function () { port.postMessage({ type: 'status', id: msg.id, state: 'none', done: 0, total: 0 }); }));
+    return;
+  }
+  if (msg.type === 'book-download') {
+    event.waitUntil(bookDownload(msg, port).catch(function () {
+      port.postMessage({ type: 'done', state: 'partial', done: 0, total: (msg.urls || []).length });
+    }));
+    return;
+  }
+  if (msg.type === 'book-remove') {
+    event.waitUntil(bookRemove(msg).then(function (r) { port.postMessage(r); })
+      .catch(function () { port.postMessage({ type: 'status', id: msg.id, state: 'none', done: 0, total: 0 }); }));
+  }
+});

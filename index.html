@@ -18,6 +18,24 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<script>
+/* إعدادات القراءة تُطبَّق قبل أول رسم: لا وميض أبيض لمن اختار الوضع الليلي */
+(function(){
+  try{
+    var p=JSON.parse(localStorage.getItem('mta-reading')||'null');
+    if(!p) return;
+    var S=[0.92,1,1.1,1.22], L=[0.88,1,1.16];
+    var r=document.documentElement, sz=S[p.size], ln=L[p.spacing];
+    if(typeof sz==='number' && sz!==1) r.style.setProperty('--rd-scale', String(sz));
+    if(typeof ln==='number' && ln!==1) r.style.setProperty('--rd-lh-mul', String(ln));
+    if(p.night){
+      r.setAttribute('data-theme','night');
+      var m=document.querySelector('meta[name="theme-color"]');
+      if(m) m.setAttribute('content','#14160F');
+    }
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
 
@@ -46,6 +64,17 @@
 </header>
 
 <main id="home">
+
+  <div class="wrap">
+    <div class="resume" id="resume" hidden>
+      <div class="rs-txt">
+        <span class="rs-k">متابعة القراءة</span>
+        <span class="rs-t" id="rsTitle"></span>
+      </div>
+      <a class="btn btn-primary btn-sm" id="rsGo" href="#" data-resume="1">أكمل من حيث توقفت</a>
+      <button class="rs-x" id="rsX" type="button" aria-label="إخفاء اقتراح المتابعة">×</button>
+    </div>
+  </div>
 
   <section class="hero">
     <div class="wrap">
@@ -346,15 +375,20 @@
           '</dl>'+
           '<div class="detail-actions">'+
             (b.read
-              ? '<a class="btn btn-primary" href="#/read/'+b.id+'">اقرأ النص الكامل</a>'
+              ? (RS && RS.id===b.id && RS.n
+                  ? '<a class="btn btn-primary" href="#/read/'+b.id+'/'+RS.n+'" data-resume="1">أكمل القراءة</a>'+
+                    '<a class="btn btn-ghost" href="#/read/'+b.id+'/1">من البداية</a>'
+                  : '<a class="btn btn-primary" href="#/read/'+b.id+'">اقرأ النص الكامل</a>')
               : '<button class="btn btn-primary is-off" type="button" disabled>اقرأ النص الكامل</button>')+
             '<button class="btn btn-ghost" type="button" data-soon="summaries">ملخص الكتاب</button>'+
           '</div>'+
+          (b.read && RS && RS.id===b.id && RS.t ? '<p class="detail-note is-live">توقفت عند: '+RS.t+'</p>' : '')+
           (b.read
-            ? '<p class="detail-note is-live">'+(b.read.detailNote||'النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل.')+'</p>'+credit(b)
+            ? '<p class="detail-note is-live">'+(b.read.detailNote||'النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل.')+'</p>'+dlRowHTML(b.id)+credit(b)
             : '<p class="detail-note">هذا مدخل تعريفي: النص الكامل لم يُضف بعد، وزر القراءة يبقى معطلاً حتى تُرفع النسخة الكاملة.</p>')+
         '</div>'+
       '</div>';
+    if(b.read) initDl(b.id);
   }
 
 
@@ -482,7 +516,7 @@
     if(!b || !b.read){ location.hash='#/book/'+id; return; }
     show(reader);
     if(RD.idx && RD.id===id){ loadChapter(n||1); return; }
-    RD={id:id, idx:null, parts:{}};
+    RD={id:id, idx:null, n:null, t:'', parts:{}};
     readerBody.innerHTML='<a class="back" href="#/book/'+id+'">→ العودة إلى صفحة الكتاب</a><p class="reader-load">جارٍ تحميل النص…</p>';
     fetch(b.read.dir+'index.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(ix){
       RD.idx=ix; buildReaderShell(b); loadChapter(n||1);
@@ -515,6 +549,7 @@
       '<div class="reader-top">'+
         '<a class="back" href="#/book/'+RD.id+'">→ العودة إلى صفحة الكتاب</a>'+
         '<div class="reader-book"><span>'+ix.title+'</span><span class="dot">·</span><span>'+ix.author+'</span></div>'+
+        '<button class="btn btn-ghost btn-sm rd-dl" id="rdDl" type="button" hidden></button>'+
       '</div>'+
       '<div class="reader-grid">'+
         '<nav class="toc" aria-label="فهرس الأبواب">'+
@@ -527,10 +562,19 @@
           '<div class="chap-nav" id="chapNav"></div>'+
           credit(b)+
         '</div>'+
-      '</div>';
+      '</div>'+
+      rdToolsHTML();
     document.getElementById('chapSel').addEventListener('change',function(){
       location.hash='#/read/'+RD.id+'/'+this.value;
     });
+    wireReaderTools();
+    var chip=document.getElementById('rdDl');
+    if(chip) chip.addEventListener('click',function(){
+      var st=DL[RD.id]||{state:'none'};
+      if(st.state==='downloading'||st.state==='checking'||st.state==='downloaded') return;
+      downloadBook(RD.id,'full');
+    });
+    initDl(RD.id);
   }
 
   function loadChapter(n){
@@ -577,8 +621,337 @@
       else { links[i].classList.remove('is-on'); links[i].removeAttribute('aria-current'); }
     }
     document.title=ch.title+' — '+ix.title;
+    RD.n=meta.n; RD.t=ch.title;
     window.scrollTo(0,0);
+    var back=null;
+    if(RS_PENDING && RS_PENDING.id===RD.id && RS_PENDING.n===meta.n){
+      back=RS_PENDING.scroll||0; RS_PENDING=null;
+    } else if(RS_FIRST && RS && RS.id===RD.id && RS.n===meta.n){
+      /* فُتح الكتاب على نفس الباب مباشرة (إعادة تحميل أو فتح من رابط) */
+      back=RS.scroll||0;
+    }
+    RS_FIRST=false;
+    if(back && back>0) requestAnimationFrame(function(){ jumpTo(back); });
+    saveResume();
   }
+
+
+  /* ---------- إعدادات القراءة: حجم النص، تباعد الأسطر، الوضع الليلي ---------- */
+  var PREF_KEY='mta-reading';
+  var RD_SIZES=[0.92,1,1.1,1.22], RD_SIZE_LABELS=['صغير','عادي','كبير','أكبر'];
+  var RD_SPACES=[0.88,1,1.16], RD_SPACE_LABELS=['مضيّق','عادي','واسع'];
+  var PREF={size:1, spacing:1, night:false};
+  (function(){
+    try{
+      var v=JSON.parse(localStorage.getItem(PREF_KEY)||'null');
+      if(v && typeof v==='object'){
+        if(typeof v.size==='number' && v.size>=0 && v.size<RD_SIZES.length) PREF.size=v.size;
+        if(typeof v.spacing==='number' && v.spacing>=0 && v.spacing<RD_SPACES.length) PREF.spacing=v.spacing;
+        PREF.night=!!v.night;
+      }
+    }catch(e){}
+  })();
+
+  function savePref(){ try{ localStorage.setItem(PREF_KEY, JSON.stringify(PREF)); }catch(e){} }
+
+  function syncPrefUI(){
+    var seg=document.getElementById('rdSegSize');
+    if(seg) [].forEach.call(seg.children,function(b){ b.setAttribute('aria-pressed', (+b.getAttribute('data-rd-size')===PREF.size)?'true':'false'); });
+    var sp=document.getElementById('rdSegSpace');
+    if(sp) [].forEach.call(sp.children,function(b){ b.setAttribute('aria-pressed', (+b.getAttribute('data-rd-space')===PREF.spacing)?'true':'false'); });
+    var nt=document.getElementById('rdNight');
+    if(nt) nt.setAttribute('aria-checked', PREF.night?'true':'false');
+  }
+
+  function applyPref(){
+    var r=document.documentElement;
+    if(RD_SIZES[PREF.size]!==1) r.style.setProperty('--rd-scale', String(RD_SIZES[PREF.size]));
+    else r.style.removeProperty('--rd-scale');
+    if(RD_SPACES[PREF.spacing]!==1) r.style.setProperty('--rd-lh-mul', String(RD_SPACES[PREF.spacing]));
+    else r.style.removeProperty('--rd-lh-mul');
+    if(PREF.night) r.setAttribute('data-theme','night'); else r.removeAttribute('data-theme');
+    var m=document.querySelector('meta[name="theme-color"]');
+    if(m) m.setAttribute('content', PREF.night?'#14160F':'#F7F1E4');
+    syncPrefUI();
+  }
+
+  function rdToolsHTML(){
+    var i, sizes='', spaces='';
+    for(i=0;i<RD_SIZES.length;i++) sizes+='<button type="button" data-rd-size="'+i+'" aria-pressed="false">'+RD_SIZE_LABELS[i]+'</button>';
+    for(i=0;i<RD_SPACES.length;i++) spaces+='<button type="button" data-rd-space="'+i+'" aria-pressed="false">'+RD_SPACE_LABELS[i]+'</button>';
+    return '<div class="rd-tools">'+
+      '<button class="rd-fab" id="rdFab" type="button" aria-expanded="false" aria-controls="rdPanel">'+
+        '<span class="aa" aria-hidden="true">Aa</span><span class="rd-fab-t">القراءة</span>'+
+      '</button>'+
+      '<div class="rd-panel" id="rdPanel" role="dialog" aria-label="إعدادات القراءة" hidden>'+
+        '<div class="rd-h">إعدادات القراءة</div>'+
+        '<div class="rd-row"><span class="rd-k">حجم النص</span><div class="seg" id="rdSegSize">'+sizes+'</div></div>'+
+        '<div class="rd-row"><span class="rd-k">تباعد الأسطر</span><div class="seg" id="rdSegSpace">'+spaces+'</div></div>'+
+        '<div class="rd-row"><span class="rd-k">الوضع الليلي</span>'+
+          '<button class="sw" id="rdNight" type="button" role="switch" aria-checked="false" aria-label="الوضع الليلي"></button>'+
+        '</div>'+
+        '<p class="rd-note">يُحفظ اختيارك ويُطبَّق على كل الكتب، ويبقى بعد إغلاق التطبيق.</p>'+
+      '</div>'+
+    '</div>';
+  }
+
+  function wireReaderTools(){
+    var fab=document.getElementById('rdFab'), panel=document.getElementById('rdPanel');
+    if(!fab || !panel) return;
+    fab.addEventListener('click',function(){
+      var open=!panel.hidden;
+      panel.hidden=open;
+      fab.setAttribute('aria-expanded', open?'false':'true');
+      syncPrefUI();
+    });
+    panel.addEventListener('click',function(e){
+      var sz=e.target.closest('[data-rd-size]');
+      if(sz){ PREF.size=+sz.getAttribute('data-rd-size'); applyPref(); savePref(); return; }
+      var sp=e.target.closest('[data-rd-space]');
+      if(sp){ PREF.spacing=+sp.getAttribute('data-rd-space'); applyPref(); savePref(); return; }
+      if(e.target.closest('#rdNight')){ PREF.night=!PREF.night; applyPref(); savePref(); return; }
+    });
+  }
+
+  /* تُسجَّل مرة واحدة: تُغلق اللوحة بالنقر خارجها أو بمفتاح Escape */
+  document.addEventListener('click',function(e){
+    var panel=document.getElementById('rdPanel');
+    if(!panel || panel.hidden) return;
+    if(e.target.closest('.rd-tools')) return;
+    panel.hidden=true;
+    var fab=document.getElementById('rdFab'); if(fab) fab.setAttribute('aria-expanded','false');
+  });
+  document.addEventListener('keydown',function(e){
+    var panel=document.getElementById('rdPanel');
+    if(e.key!=='Escape' || !panel || panel.hidden) return;
+    panel.hidden=true;
+    var fab=document.getElementById('rdFab'); if(fab){ fab.setAttribute('aria-expanded','false'); fab.focus(); }
+  });
+  applyPref();
+
+  /* ---------- متابعة القراءة: آخر كتاب وآخر موضع ---------- */
+  var RS_KEY='mta-resume', RS_OFF='mta-resume-off';
+  var RS=null, RS_PENDING=null, RS_TICK=false, RS_LATER=false, RS_FIRST=true;
+  try{ RS=JSON.parse(localStorage.getItem(RS_KEY)||'null'); }catch(e){ RS=null; }
+  /* في القارئ نتولى نحن إعادة الموضع عند إعادة التحميل، لا المتصفح */
+  try{
+    if('scrollRestoration' in history)
+      history.scrollRestoration = /^#\/read\//.test(location.hash||'') ? 'manual' : 'auto';
+  }catch(e){}
+
+  function jumpTo(y){
+    try{ window.scrollTo({top:y, left:0, behavior:'instant'}); }
+    catch(e){ window.scrollTo(0,y); }
+  }
+
+  function saveResume(){
+    if(!RD.id || !RD.n) return;
+    RS={id:RD.id, n:RD.n, t:RD.t||'', scroll:Math.round(window.scrollY||0), ts:Date.now()};
+    try{ localStorage.setItem(RS_KEY, JSON.stringify(RS)); localStorage.removeItem(RS_OFF); }catch(e){}
+  }
+
+  function onReadScroll(){
+    if(!RD.id || !RD.n || !reader || reader.hidden) return;
+    if(RS_TICK){ RS_LATER=true; return; }
+    RS_TICK=true;
+    setTimeout(function(){
+      RS_TICK=false;
+      saveResume();
+      /* آخر حدث تمرير لا يُهمَل: يُحفظ الموضع الذي وقف عنده القارئ فعلاً */
+      if(RS_LATER){ RS_LATER=false; onReadScroll(); }
+    },300);
+  }
+  window.addEventListener('scroll',onReadScroll,{passive:true});
+  /* الهاتف يُخفي الصفحة عند الخروج من التطبيق: نكتب الموضع فوراً */
+  window.addEventListener('pagehide',saveResume);
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState==='hidden') saveResume();
+  });
+
+  function resumeDismissed(){
+    try{ return localStorage.getItem(RS_OFF)==='1'; }catch(e){ return false; }
+  }
+
+  function renderResume(){
+    var box=document.getElementById('resume');
+    if(!box) return;
+    var b=(RS && DATA)? bookById(RS.id) : null;
+    if(!RS || !b || !b.read || resumeDismissed()){ box.hidden=true; return; }
+    document.getElementById('rsTitle').textContent=b.title+(RS.t?' — '+RS.t:'');
+    document.getElementById('rsGo').setAttribute('href','#/read/'+RS.id+'/'+(RS.n||1));
+    box.hidden=false;
+  }
+
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('[data-resume]');
+    if(!a || !RS) return;
+    RS_PENDING={id:RS.id, n:RS.n, scroll:RS.scroll||0};
+  });
+
+  /* ---------- تحميل كتاب كامل للقراءة بلا إنترنت (عبر عامل الخدمة) ---------- */
+  var DL={};
+
+  function swAsk(msg, onProgress, timeoutMs){
+    return new Promise(function(resolve,reject){
+      if(!('serviceWorker' in navigator)){ reject(new Error('no-sw')); return; }
+      var settled=false, timer=setTimeout(function(){
+        if(!settled){ settled=true; reject(new Error('timeout')); }
+      }, timeoutMs||20000);
+      navigator.serviceWorker.ready.then(function(reg){
+        var sw=navigator.serviceWorker.controller || reg.active;
+        if(!sw){ clearTimeout(timer); reject(new Error('no-sw')); return; }
+        var ch=new MessageChannel();
+        ch.port1.onmessage=function(ev){
+          var d=ev.data||{};
+          if(d.type==='progress'){ if(onProgress) onProgress(d); return; }
+          if(settled) return;
+          settled=true; clearTimeout(timer); resolve(d);
+        };
+        sw.postMessage(msg,[ch.port2]);
+      }).catch(function(err){ clearTimeout(timer); reject(err); });
+    });
+  }
+
+  function dlStatus(id){
+    return swAsk({type:'book-status', id:id}, null, 15000).then(function(r){
+      return {state:(r.state==='downloaded'?'downloaded':(r.state==='partial'?'partial':'none')),
+              done:r.done||0, total:r.total||0, bytes:r.bytes||0};
+    });
+  }
+
+  function bookPartUrls(b){
+    var dir=new URL(b.read.dir, location.href).toString();
+    return fetch(b.read.dir+'index.json',{cache:'no-store'}).then(function(r){
+      if(!r.ok) throw new Error('index');
+      return r.json();
+    }).then(function(ix){
+      var seen={}, urls=[dir+'index.json'];
+      (ix.chapters||[]).forEach(function(c){
+        var k='p'+c.part+'.json';
+        if(!seen[k]){ seen[k]=1; urls.push(dir+k); }
+      });
+      return {dir:dir, urls:urls};
+    });
+  }
+
+  function downloadBook(id, mode){
+    var b=bookById(id);
+    if(!b || !b.read) return Promise.resolve(null);
+    var silent=(mode==='check');
+    return bookPartUrls(b).then(function(info){
+      if(!silent) setDl(id,{state:'downloading',done:0,total:info.urls.length});
+      return swAsk({type:'book-download', id:id, dir:info.dir, urls:info.urls, mode:(mode||'full')},
+        function(pr){ if(!silent) setDl(id,{state:'downloading',done:pr.done,total:pr.total}); },
+        300000
+      ).then(function(r){
+        if(r && r.unchanged) return DL[id]||{state:'downloaded'};
+        var st={state:(r && r.state==='downloaded')?'downloaded':'partial',
+                done:(r&&r.done)||0, total:(r&&r.total)||0, bytes:(r&&r.bytes)||0};
+        setDl(id,st);
+        return st;
+      });
+    }).catch(function(){
+      if(!silent) setDl(id,{state:'error'});
+      return null;
+    });
+  }
+
+  function removeDownload(id){
+    setDl(id,{state:'checking'});
+    swAsk({type:'book-remove', id:id}, null, 30000).then(function(){
+      setDl(id,{state:'none'});
+    }).catch(function(){ setDl(id,{state:'error'}); });
+  }
+
+  function fmtBytes(n){
+    if(!n) return '';
+    if(n<1048576) return 'نحو '+arNum(Math.max(1,Math.round(n/1024)))+' ك.ب';
+    return 'نحو '+arNum(Math.round(n/1048576))+' م.ب';
+  }
+
+  function dlCopy(st){
+    var n=st.total||0, d=st.done||0;
+    if(st.state==='checking') return {s:'جارٍ التحقق من النسخة المحفوظة…', b:'…', off:true};
+    if(st.state==='downloading') return {s:'جارٍ التحميل — '+arNum(d)+' من '+arNum(n), b:'جارٍ التحميل…', off:true, bar:(n?d/n:0)};
+    if(st.state==='downloaded') return {s:'محمّل'+(n?' — '+arNum(n)+' ملفاً':'')+(st.bytes?'، '+fmtBytes(st.bytes):'')+'. يُقرأ بلا اتصال.', b:'احذف التنزيل', off:false, on:true};
+    if(st.state==='partial') return {s:'لم يكتمل التحميل — '+arNum(d)+' من '+arNum(n)+'. أعد المحاولة.', b:'أعد المحاولة', off:false};
+    if(st.state==='error') return {s:'تعذر التحميل. تحقق من الاتصال ثم أعد المحاولة.', b:'أعد المحاولة', off:false};
+    if(st.state==='unavailable') return {s:'هذا المتصفح لا يحفظ الكتب للقراءة بلا اتصال.', b:'', off:true, hide:true};
+    return {s:'غير محمّل. حمّله مرة واحدة ليُقرأ بلا اتصال.', b:'حمّل الكتاب', off:false};
+  }
+
+  function setDl(id, st){
+    DL[id]=st;
+    var row=document.getElementById('dlRow');
+    if(row && row.getAttribute('data-dl-for')===id){
+      var c=dlCopy(st);
+      var sEl=document.getElementById('dlS'), bEl=document.getElementById('dlBtn'), bar=document.getElementById('dlBar');
+      if(sEl){ sEl.textContent=c.s; sEl.className='dl-s'+(c.on?' is-on':''); }
+      if(bEl){ bEl.textContent=c.b; bEl.disabled=!!c.off; bEl.hidden=!!c.hide; }
+      if(bar){ bar.hidden=!c.bar; var fill=bar.firstChild; if(fill && c.bar) fill.style.width=Math.round(c.bar*100)+'%'; }
+    }
+    var chip=document.getElementById('rdDl');
+    if(chip && RD.id===id){
+      if(st.state==='checking' || st.state==='unavailable'){ chip.hidden=true; }
+      else if(st.state==='downloading'){
+        chip.hidden=false; chip.disabled=true;
+        chip.textContent='جارٍ التحميل '+arNum(st.done||0)+'/'+arNum(st.total||0);
+      }
+      else if(st.state==='downloaded'){
+        chip.hidden=false; chip.disabled=true;
+        chip.textContent='محمّل ✓';
+        chip.title='الكتاب محمّل ويُقرأ بلا اتصال. حذفه من صفحة الكتاب.';
+      }
+      else { chip.hidden=false; chip.disabled=false; chip.textContent=(st.state==='none'?'حمّل للقراءة بلا إنترنت':'أعد التحميل'); }
+    }
+  }
+
+  function initDl(id){
+    if(!('serviceWorker' in navigator)){ setDl(id,{state:'unavailable'}); return; }
+    setDl(id,{state:'checking'});
+    dlStatus(id).then(function(st){
+      setDl(id,st);
+      if(st.state==='downloaded') downloadBook(id,'check');
+    }).catch(function(){ setDl(id,{state:'unavailable'}); });
+  }
+
+  function dlRowHTML(id){
+    return '<div class="dl-row" id="dlRow" data-dl-for="'+id+'">'+
+      '<div class="dl-txt">'+
+        '<span class="dl-t">القراءة بلا إنترنت</span>'+
+        '<span class="dl-s" id="dlS">جارٍ التحقق…</span>'+
+        '<div class="dl-bar" id="dlBar" hidden><span></span></div>'+
+      '</div>'+
+      '<button class="btn btn-ghost btn-sm" id="dlBtn" type="button" disabled>…</button>'+
+    '</div>';
+  }
+
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('#dlBtn');
+    if(!btn) return;
+    var row=document.getElementById('dlRow');
+    var id=row? row.getAttribute('data-dl-for') : null;
+    if(!id) return;
+    var st=DL[id]||{state:'none'};
+    if(st.state==='downloaded'){
+      if(btn.getAttribute('data-confirm')==='1'){ btn.removeAttribute('data-confirm'); removeDownload(id); }
+      else {
+        btn.setAttribute('data-confirm','1'); btn.textContent='تأكيد الحذف';
+        setTimeout(function(){
+          if(btn.getAttribute('data-confirm')==='1'){ btn.removeAttribute('data-confirm'); setDl(id, DL[id]||{state:'none'}); }
+        },4000);
+      }
+      return;
+    }
+    if(st.state==='downloading' || st.state==='checking') return;
+    downloadBook(id,'full');
+  });
+
+  document.addEventListener('click',function(e){
+    if(!e.target.closest('#rsX')) return;
+    try{ localStorage.setItem(RS_OFF,'1'); }catch(err){}
+    renderResume();
+  });
 
   /* ---------- summaries: reader's guides ---------- */
   var SUM=null, SM={id:null, data:null};
@@ -681,12 +1054,13 @@
       show(detail); window.scrollTo(0,0);
     } else {
       show(home);
+      renderResume();
     }
   }
   window.addEventListener('hashchange',route);
 
   fetch('data.json',{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
-    DATA=d; renderChips(); renderGrid(); route();
+    DATA=d; renderChips(); renderGrid(); renderResume(); route();
   }).catch(function(){
     fail.hidden=false;
     document.getElementById('empty').hidden=true;
