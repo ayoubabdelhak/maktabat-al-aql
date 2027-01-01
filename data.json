@@ -1521,6 +1521,50 @@
     "o": "c",
     "m": "spiral"
    }
+  },
+  {
+   "id": "mafatih-al-ulum",
+   "title": "مفاتيح العلوم",
+   "author": "محمد بن أحمد الخوارزمي",
+   "died": "ت 387هـ / 997م",
+   "category": "hikma",
+   "pages": 84,
+   "cover": "c9",
+   "blurb": "موسوعة صغيرة في حدود المعرفة: الفقه والكلام والنحو والشعر والمنطق والطب والهندسة والفلك، بقلم الخوارزمي.",
+   "read": {
+    "dir": "books/mafatih-al-ulum/",
+    "chapters": 56,
+    "source": "https://ar.wikisource.org/wiki/مفاتيح_العلوم",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k4",
+    "o": "a",
+    "m": "tree"
+   }
+  },
+  {
+   "id": "al-lugha-al-arabiyya",
+   "title": "اللغة العربية كائن حي",
+   "author": "جرجي زيدان",
+   "died": "ت 1914م",
+   "category": "adab",
+   "pages": 43,
+   "cover": "c10",
+   "blurb": "جرجي زيدان يقول إن اللغة كائن ينمو ويموت، ويتتبع ولادتها واشتقاقها وتغيرها.",
+   "read": {
+    "dir": "books/al-lugha-al-arabiyya/",
+    "chapters": 16,
+    "source": "https://ar.wikisource.org/wiki/اللغة_العربية_كائن_حي",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k2",
+    "o": "c",
+    "m": "tree"
+   }
   }
  ]
 }
