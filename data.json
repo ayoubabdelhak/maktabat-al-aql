@@ -1565,6 +1565,50 @@
     "o": "c",
     "m": "tree"
    }
+  },
+  {
+   "id": "al-taj",
+   "title": "التاج في أخلاق الملوك",
+   "author": "الجاحظ",
+   "died": "ت 255هـ / 869م",
+   "category": "adab",
+   "pages": 75,
+   "cover": "c12",
+   "blurb": "آداب الملك والملوك: كيف يخاطبهم من يخاطبهم، وما يجب لهم على رعيتهم. منسوب إلى الجاحظ.",
+   "read": {
+    "dir": "books/al-taj/",
+    "chapters": 82,
+    "source": "https://ar.wikisource.org/wiki/التاج_في_أخلاق_الملوك",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k1",
+    "o": "c",
+    "m": "scroll"
+   }
+  },
+  {
+   "id": "kitab-al-itibar",
+   "title": "كتاب الاعتبار",
+   "author": "أسامة بن منقذ",
+   "died": "ت 584هـ / 1188م",
+   "category": "rihlat",
+   "pages": 125,
+   "cover": "c11",
+   "blurb": "أسامة بن منقذ يحكي ما رآه في الحروب الصليبية من الداخل: مذكرات أمير شهد قرناً كاملاً.",
+   "read": {
+    "dir": "books/kitab-al-itibar/",
+    "chapters": 21,
+    "source": "https://ar.wikisource.org/wiki/كتاب_الاعتبار",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k6",
+    "o": "a",
+    "m": "tree"
+   }
   }
  ]
 }
