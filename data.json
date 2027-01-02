@@ -2033,6 +2033,71 @@
     "g": "k1",
     "o": "a"
    }
+  },
+  {
+   "id": "al-anis-al-mutrib",
+   "title": "الأنيس المطرب بروض القرطاس",
+   "author": "ابن أبي زرع",
+   "died": "ت 741هـ / 1340م",
+   "category": "tarikh",
+   "pages": 330,
+   "cover": "c4",
+   "blurb": "تاريخ ملوك المغرب ومدينة فاس من الفتح إلى زمن المؤلف: أخبار ودول ومدن.",
+   "read": {
+    "dir": "books/al-anis-al-mutrib/",
+    "chapters": 23,
+    "source": "https://ar.wikisource.org/wiki/الأنيس_المطرب_بروض_القرطاس",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k2",
+    "o": "c",
+    "m": "scroll"
+   }
+  },
+  {
+   "id": "abu-bakr-al-siddiq",
+   "title": "أبو بكر الصديق أول الخلفاء الراشدين",
+   "author": "محمد رشيد رضا",
+   "died": "ت 1935م",
+   "category": "tarikh",
+   "pages": 95,
+   "cover": "c9",
+   "blurb": "رشيد رضا يكتب سيرة أبي بكر: أول من صدّق، وأول خليفة، وأول من واجه الردة.",
+   "read": {
+    "dir": "books/abu-bakr-al-siddiq/",
+    "chapters": 18,
+    "source": "https://ar.wikisource.org/wiki/أبو_بكر_الصديق_أول_الخلفاء_الراشدين",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k5",
+    "o": "a",
+    "m": "tower"
+   }
+  },
+  {
+   "id": "riyad-al-salihin",
+   "title": "رياض الصالحين",
+   "author": "النووي",
+   "died": "ت 676هـ / 1277م",
+   "category": "hikma",
+   "pages": 400,
+   "cover": "c16",
+   "blurb": "النووي يجمع أحاديث في الأخلاق والآداب، مرتبة على الأبواب، لمن يقرأ صفحة كل يوم.",
+   "read": {
+    "dir": "books/riyad-al-salihin/",
+    "chapters": 66,
+    "source": "https://ar.wikisource.org/wiki/رياض_الصالحين",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k1",
+    "o": "c"
+   }
   }
  ]
 }
