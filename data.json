@@ -1716,6 +1716,75 @@
     "g": "k4",
     "o": "b"
    }
+  },
+  {
+   "id": "bidaya-5",
+   "title": "البداية والنهاية — الجزء الخامس",
+   "author": "ابن كثير",
+   "died": "ت 774هـ / 1373م",
+   "category": "tarikh",
+   "pages": 452,
+   "cover": "c9",
+   "blurb": "الجزء الخامس: من «القسم 1» إلى «القسم 30».",
+   "read": {
+    "dir": "books/bidaya-5/",
+    "chapters": 49,
+    "source": "https://ar.wikisource.org/wiki/البداية_والنهاية",
+    "label": "الفصول",
+    "cardLabel": "الجزء الخامس",
+    "detailNote": "الجزء الخامس كاملاً، فصلاً فصلاً، من طبعة مطبعة السعادة المصححة."
+   },
+   "cv": {
+    "g": "k5",
+    "o": "a",
+    "m": "tree"
+   }
+  },
+  {
+   "id": "bidaya-6",
+   "title": "البداية والنهاية — الجزء السادس",
+   "author": "ابن كثير",
+   "died": "ت 774هـ / 1373م",
+   "category": "tarikh",
+   "pages": 455,
+   "cover": "c11",
+   "blurb": "الجزء السادس: من «القسم 1» إلى «القسم 30».",
+   "read": {
+    "dir": "books/bidaya-6/",
+    "chapters": 47,
+    "source": "https://ar.wikisource.org/wiki/البداية_والنهاية",
+    "label": "الفصول",
+    "cardLabel": "الجزء السادس",
+    "detailNote": "الجزء السادس كاملاً، فصلاً فصلاً، من طبعة مطبعة السعادة المصححة."
+   },
+   "cv": {
+    "g": "k6",
+    "o": "b",
+    "m": "scroll"
+   }
+  },
+  {
+   "id": "bidaya-7",
+   "title": "البداية والنهاية — الجزء السابع",
+   "author": "ابن كثير",
+   "died": "ت 774هـ / 1373م",
+   "category": "tarikh",
+   "pages": 448,
+   "cover": "c13",
+   "blurb": "الجزء السابع: من «القسم 1» إلى «القسم 31».",
+   "read": {
+    "dir": "books/bidaya-7/",
+    "chapters": 55,
+    "source": "https://ar.wikisource.org/wiki/البداية_والنهاية",
+    "label": "الفصول",
+    "cardLabel": "الجزء السابع",
+    "detailNote": "الجزء السابع كاملاً، فصلاً فصلاً، من طبعة مطبعة السعادة المصححة."
+   },
+   "cv": {
+    "g": "k4",
+    "o": "b",
+    "m": "spiral"
+   }
   }
  ]
 }
