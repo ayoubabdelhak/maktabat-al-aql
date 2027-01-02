@@ -1609,6 +1609,27 @@
     "o": "a",
     "m": "tree"
    }
+  },
+  {
+   "id": "al-khasais",
+   "title": "الخصائص",
+   "author": "ابن جني",
+   "died": "ت 392هـ / 1002م",
+   "category": "adab",
+   "pages": 211,
+   "cover": "c3",
+   "blurb": "ابن جني في خصائص العربية: ما تفرّدت به لغتنا من إعراب واشتقاق وتصريف، بأسلوب معلم كبير.",
+   "read": {
+    "dir": "books/al-khasais/",
+    "chapters": 62,
+    "source": "https://ar.wikisource.org/wiki/الخصائص",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k2",
+    "o": "b"
+   }
   }
  ]
 }
