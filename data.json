@@ -2012,6 +2012,27 @@
     "g": "k6",
     "o": "b"
    }
+  },
+  {
+   "id": "hawadith-dimashq",
+   "title": "حوادث دمشق اليومية",
+   "author": "أحمد البديري",
+   "died": "ت 1175هـ / 1762م",
+   "category": "tarikh",
+   "pages": 40,
+   "cover": "c11",
+   "blurb": "مذكرات حلاق دمشقي يكتب ما يرى ويسمع كل يوم: أسعار، وباء، ظلم، ونكات الشارع.",
+   "read": {
+    "dir": "books/hawadith-dimashq/",
+    "chapters": 22,
+    "source": "https://ar.wikisource.org/wiki/حوادث_دمشق_اليومية",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k1",
+    "o": "a"
+   }
   }
  ]
 }
