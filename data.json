@@ -1630,6 +1630,28 @@
     "g": "k2",
     "o": "b"
    }
+  },
+  {
+   "id": "rihlat-ibn-jubayr",
+   "title": "رحلة ابن جبير",
+   "author": "ابن جبير",
+   "died": "ت 614هـ / 1217م",
+   "category": "rihlat",
+   "pages": 147,
+   "cover": "c6",
+   "blurb": "رحلة أندلسي إلى الحج سنة 578هـ: مكة والمدينة ومصر والشام وصقلية، بعين فقيه أديب.",
+   "read": {
+    "dir": "books/rihlat-ibn-jubayr/",
+    "chapters": 47,
+    "source": "https://ar.wikisource.org/wiki/رحلة_ابن_جبير",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k5",
+    "o": "c",
+    "m": "tree"
+   }
   }
  ]
 }
