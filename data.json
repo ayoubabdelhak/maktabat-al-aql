@@ -2120,6 +2120,142 @@
     "o": "b",
     "m": "spiral"
    }
+  },
+  {
+   "id": "al-istiqsa-1",
+   "title": "الاستقصا لأخبار دول المغرب الأقصى — الجزء الأول",
+   "author": "أحمد بن خالد الناصري",
+   "died": "ت 1315هـ / 1897م",
+   "category": "tarikh",
+   "pages": 361,
+   "cover": "c5",
+   "blurb": "تاريخ المغرب الأقصى من الفتح إلى القرن التاسع عشر، بقلم مؤرخ مغربي.",
+   "read": {
+    "dir": "books/al-istiqsa-1/",
+    "chapters": 15,
+    "source": "https://ar.wikisource.org/wiki/الاستقصا_لأخبار_دول_المغرب_الأقصى",
+    "label": "الفصول",
+    "cardLabel": "الجزء الأول",
+    "detailNote": "الجزء الأول كاملاً، فصلاً فصلاً."
+   },
+   "cv": {
+    "g": "k2",
+    "o": "b"
+   }
+  },
+  {
+   "id": "al-istiqsa-2",
+   "title": "الاستقصا لأخبار دول المغرب الأقصى — الجزء الثاني",
+   "author": "أحمد بن خالد الناصري",
+   "died": "ت 1315هـ / 1897م",
+   "category": "tarikh",
+   "pages": 278,
+   "cover": "c7",
+   "blurb": "الجزء الثاني من تاريخ الناصري: دول المغرب وأخبارها.",
+   "read": {
+    "dir": "books/al-istiqsa-2/",
+    "chapters": 13,
+    "source": "https://ar.wikisource.org/wiki/الاستقصا_لأخبار_دول_المغرب_الأقصى",
+    "label": "الفصول",
+    "cardLabel": "الجزء الثاني",
+    "detailNote": "الجزء الثاني كاملاً، فصلاً فصلاً."
+   },
+   "cv": {
+    "g": "k3",
+    "o": "c",
+    "m": "tower"
+   }
+  },
+  {
+   "id": "al-istiqsa-3",
+   "title": "الاستقصا لأخبار دول المغرب الأقصى — الجزء الثالث",
+   "author": "أحمد بن خالد الناصري",
+   "died": "ت 1315هـ / 1897م",
+   "category": "tarikh",
+   "pages": 221,
+   "cover": "c9",
+   "blurb": "الجزء الثالث من تاريخ الناصري: أخبار الدول وتراجم الرجال.",
+   "read": {
+    "dir": "books/al-istiqsa-3/",
+    "chapters": 11,
+    "source": "https://ar.wikisource.org/wiki/الاستقصا_لأخبار_دول_المغرب_الأقصى",
+    "label": "الفصول",
+    "cardLabel": "الجزء الثالث",
+    "detailNote": "الجزء الثالث كاملاً، فصلاً فصلاً."
+   },
+   "cv": {
+    "g": "k4",
+    "o": "a",
+    "m": "tree"
+   }
+  },
+  {
+   "id": "al-istiqsa-4",
+   "title": "الاستقصا لأخبار دول المغرب الأقصى — الجزء الرابع",
+   "author": "أحمد بن خالد الناصري",
+   "died": "ت 1315هـ / 1897م",
+   "category": "tarikh",
+   "pages": 439,
+   "cover": "c11",
+   "blurb": "الجزء الرابع والأخير من تاريخ الناصري.",
+   "read": {
+    "dir": "books/al-istiqsa-4/",
+    "chapters": 21,
+    "source": "https://ar.wikisource.org/wiki/الاستقصا_لأخبار_دول_المغرب_الأقصى",
+    "label": "الفصول",
+    "cardLabel": "الجزء الرابع",
+    "detailNote": "الجزء الرابع كاملاً، فصلاً فصلاً."
+   },
+   "cv": {
+    "g": "k5",
+    "o": "b",
+    "m": "scroll"
+   }
+  },
+  {
+   "id": "asad-al-ghaba-1",
+   "title": "أسد الغابة في معرفة الصحابة — الجزء الأول",
+   "author": "ابن الأثير",
+   "died": "ت 630هـ / 1233م",
+   "category": "tarikh",
+   "pages": 465,
+   "cover": "c13",
+   "blurb": "تراجم الصحابة في خمسة أجزاء، مرتبة على الحروف، بقلم ابن الأثير.",
+   "read": {
+    "dir": "books/asad-al-ghaba-1/",
+    "chapters": 58,
+    "source": "https://ar.wikisource.org/wiki/أسد_الغابة_في_معرفة_الصحابة",
+    "label": "الفصول",
+    "cardLabel": "الجزء الأول",
+    "detailNote": "الجزء الأول كاملاً، فصلاً فصلاً."
+   },
+   "cv": {
+    "g": "k6",
+    "o": "c"
+   }
+  },
+  {
+   "id": "asad-al-ghaba-2",
+   "title": "أسد الغابة في معرفة الصحابة — الجزء الثاني",
+   "author": "ابن الأثير",
+   "died": "ت 630هـ / 1233م",
+   "category": "tarikh",
+   "pages": 464,
+   "cover": "c15",
+   "blurb": "الجزء الثاني من تراجم الصحابة لابن الأثير.",
+   "read": {
+    "dir": "books/asad-al-ghaba-2/",
+    "chapters": 56,
+    "source": "https://ar.wikisource.org/wiki/أسد_الغابة_في_معرفة_الصحابة",
+    "label": "الفصول",
+    "cardLabel": "الجزء الثاني",
+    "detailNote": "الجزء الثاني كاملاً، فصلاً فصلاً."
+   },
+   "cv": {
+    "g": "k1",
+    "o": "a",
+    "m": "spiral"
+   }
   }
  ]
 }
