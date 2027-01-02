@@ -1652,6 +1652,28 @@
     "o": "c",
     "m": "tree"
    }
+  },
+  {
+   "id": "mudhakkirat-al-thawra",
+   "title": "مذكراتي عن الثورة العربية الكبرى",
+   "author": "الملك عبد الله الأول",
+   "died": "ت 1951م",
+   "category": "tarikh",
+   "pages": 190,
+   "cover": "c8",
+   "blurb": "الملك عبد الله يروي الثورة العربية من داخلها: الشريف حسين، دمشق، والوعود التي لم تُنفَّذ.",
+   "read": {
+    "dir": "books/mudhakkirat-al-thawra/",
+    "chapters": 25,
+    "source": "https://ar.wikisource.org/wiki/مذكراتي_عن_الثورة_العربية_الكبرى",
+    "label": "الفصول",
+    "detailNote": "النص كامل، قسماً قسماً، يُقرأ على الهاتف بلا تحميل."
+   },
+   "cv": {
+    "g": "k2",
+    "o": "b",
+    "m": "tree"
+   }
   }
  ]
 }
