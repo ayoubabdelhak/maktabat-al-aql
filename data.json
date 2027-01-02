@@ -1830,6 +1830,52 @@
     "o": "c",
     "m": "tower"
    }
+  },
+  {
+   "id": "bidaya-8",
+   "title": "البداية والنهاية — الجزء الثامن",
+   "author": "ابن كثير",
+   "died": "ت 774هـ / 1373م",
+   "category": "tarikh",
+   "pages": 423,
+   "cover": "c9",
+   "blurb": "الجزء الثامن: من «القسم 1» إلى «القسم 29».",
+   "read": {
+    "dir": "books/bidaya-8/",
+    "chapters": 51,
+    "source": "https://ar.wikisource.org/wiki/البداية_والنهاية",
+    "label": "الفصول",
+    "cardLabel": "الجزء الثامن",
+    "detailNote": "الجزء الثامن كاملاً، فصلاً فصلاً، من طبعة مطبعة السعادة المصححة."
+   },
+   "cv": {
+    "g": "k5",
+    "o": "a",
+    "m": "tree"
+   }
+  },
+  {
+   "id": "bidaya-9",
+   "title": "البداية والنهاية — الجزء التاسع",
+   "author": "ابن كثير",
+   "died": "ت 774هـ / 1373م",
+   "category": "tarikh",
+   "pages": 415,
+   "cover": "c11",
+   "blurb": "الجزء التاسع: من «القسم 1» إلى «القسم 30».",
+   "read": {
+    "dir": "books/bidaya-9/",
+    "chapters": 53,
+    "source": "https://ar.wikisource.org/wiki/البداية_والنهاية",
+    "label": "الفصول",
+    "cardLabel": "الجزء التاسع",
+    "detailNote": "الجزء التاسع كاملاً، فصلاً فصلاً، من طبعة مطبعة السعادة المصححة."
+   },
+   "cv": {
+    "g": "k6",
+    "o": "b",
+    "m": "scroll"
+   }
   }
  ]
 }
