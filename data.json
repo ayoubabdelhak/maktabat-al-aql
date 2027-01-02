@@ -1785,6 +1785,51 @@
     "o": "b",
     "m": "spiral"
    }
+  },
+  {
+   "id": "bidaya-3",
+   "title": "البداية والنهاية — الجزء الثالث",
+   "author": "ابن كثير",
+   "died": "ت 774هـ / 1373م",
+   "category": "tarikh",
+   "pages": 401,
+   "cover": "c5",
+   "blurb": "الجزء الثالث: من «القسم 1» إلى «القسم 29».",
+   "read": {
+    "dir": "books/bidaya-3/",
+    "chapters": 40,
+    "source": "https://ar.wikisource.org/wiki/البداية_والنهاية",
+    "label": "الفصول",
+    "cardLabel": "الجزء الثالث",
+    "detailNote": "الجزء الثالث كاملاً، فصلاً فصلاً، من طبعة مطبعة السعادة المصححة."
+   },
+   "cv": {
+    "g": "k2",
+    "o": "b"
+   }
+  },
+  {
+   "id": "bidaya-4",
+   "title": "البداية والنهاية — الجزء الرابع",
+   "author": "ابن كثير",
+   "died": "ت 774هـ / 1373م",
+   "category": "tarikh",
+   "pages": 425,
+   "cover": "c7",
+   "blurb": "الجزء الرابع: من «القسم 1» إلى «القسم 32».",
+   "read": {
+    "dir": "books/bidaya-4/",
+    "chapters": 43,
+    "source": "https://ar.wikisource.org/wiki/البداية_والنهاية",
+    "label": "الفصول",
+    "cardLabel": "الجزء الرابع",
+    "detailNote": "الجزء الرابع كاملاً، فصلاً فصلاً، من طبعة مطبعة السعادة المصححة."
+   },
+   "cv": {
+    "g": "k3",
+    "o": "c",
+    "m": "tower"
+   }
   }
  ]
 }
